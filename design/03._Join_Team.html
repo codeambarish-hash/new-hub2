@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join Team — TEAM HUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8b6b5580fea1f8a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#080B16',
+        'primary-container': '#3C0091',
+        'on-primary-container': '#E9DDFF',
+        'secondary': '#3B82F6',
+        'on-secondary': '#080B16',
+        'secondary-container': '#002E6A',
+        'on-secondary-container': '#D8E2FF',
+        'tertiary': '#22D3EE',
+        'on-tertiary': '#080B16',
+        'tertiary-container': '#00363E',
+        'on-tertiary-container': '#A2EEFF',
+        'surface': '#080B16',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#101629',
+        'surface-container': '#161E36',
+        'surface-container-high': '#1E2946',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E2946',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'danger': '#EF4444',
+        'on-danger': '#1E1C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface">
+    <!-- Top Header -->
+    <header class="w-full border-b border-outline/40 bg-surface-container-low/70 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../welcome/Welcome.html" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Welcome</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">TEAM HUB</span>
+        </div>
+        <a href="../team-creation/TeamCreation.html" class="text-tertiary hover:text-tertiary/80 font-label text-label-md">
+          <span data-design-text-token="label-md">Create a Team</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Join an existing team</h1>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Enter a 6-digit invitation code, paste an invite link, or scan a team QR code.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Code, Link & QR Scanner -->
+        <section class="lg:col-span-7 bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-gutter-sm">6-Digit Invitation Code</h2>
+            <div class="grid grid-cols-6 gap-gutter-sm" role="group" aria-label="Six-digit invitation code">
+              <input type="text" maxlength="1" value="4" aria-label="Digit 1" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+              <input type="text" maxlength="1" value="8" aria-label="Digit 2" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+              <input type="text" maxlength="1" value="2" aria-label="Digit 3" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+              <input type="text" maxlength="1" value="9" aria-label="Digit 4" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+              <input type="text" maxlength="1" value="1" aria-label="Digit 5" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+              <input type="text" maxlength="1" value="0" aria-label="Digit 6" class="h-14 text-center font-mono text-headline-md rounded bg-surface-container-low/90 border border-primary/60 text-on-surface focus:border-tertiary focus:ring-1 focus:ring-tertiary focus:outline-none">
+            </div>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Or paste invitation link</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none">link</span>
+              <input type="url" placeholder="https://teamhub.app/join/TH-HACK-482910" class="w-full rounded bg-surface-container-low/80 border border-outline/60 pl-gutter-xl pr-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </label>
+
+          <!-- QR Scanner Visual Interface -->
+          <div class="bg-surface-container-low/80 border border-outline/50 rounded-lg p-gutter-lg flex flex-col sm:flex-row items-center gap-gutter-lg">
+            <div class="w-28 h-28 rounded-lg border-2 border-dashed border-tertiary/60 bg-surface flex flex-col items-center justify-center gap-gutter-xs text-tertiary shrink-0">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">qr_code_scanner</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Scanner Ready</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Scan Team QR Code</h3>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Point your device camera at a teammate&#39;s QR code to auto-fill the 6-digit workspace token.</p>
+              <button type="button" class="self-start mt-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline/60 text-on-surface font-label text-label-md hover:border-tertiary/60 transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Activate Camera</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Live Team Preview Card -->
+        <aside class="lg:col-span-5 bg-surface-container/70 backdrop-blur-xl border border-primary/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-tertiary">Team Preview</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success/20 text-success border border-success/40 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Valid Code</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-14 h-14 rounded-lg overflow-hidden border border-outline/50 shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3WeyUfcUrQ67KGYKF0soECTcZ4HBIdgJOTiLQvtrpVuirHyG2RZV7imeBEhdGu_UKFLGIyhCyFF_kyLtUjUnae0qn3JWRPFOOss2o0BdQluWjyo8yppWWjR_ednm2wS1o8px2MoG13XSMi8QYF1COKiWv8P1dMN2zofOlOhTU_Lj29m77yz57FFGYtxrZjityJ_U9EZwYalIejVbbYnAifo96C4CiJAPpenhah8t5kBCP4WgA-gYl" alt="Hackathon 2026 logo" class="w-full h-full object-cover" data-stitch-original-src="4d198604dba5301f===../../images/team_logo_hack.jpg">
+            </div>
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hackathon 2026</h2>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Led by Maya Lin • Engineering</p>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">
+            48-hour AI &amp; Web3 buildathon squad. Collaborating on prototype architecture, pitch deck, and live demo.
+          </p>
+
+          <div class="grid grid-cols-2 gap-gutter-md bg-surface-container-low/70 border border-outline/40 rounded-lg p-gutter-md">
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Members</p>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">5 / 10</p>
+            </div>
+            <div>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Open Slots</p>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-tertiary tabular-nums">5 available</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+            <a href="../dashboard/Dashboard.html" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Join Team</span>
+            </a>
+            <button type="button" onclick="document.getElementById(&#39;request-toast&#39;).classList.remove(&#39;hidden&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-surface-container-high border border-outline/60 text-on-surface font-label text-label-lg hover:border-primary/60 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Request to Join</span>
+            </button>
+            <a href="../welcome/Welcome.html" class="w-full inline-flex items-center justify-center py-gutter-xs text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Cancel</span>
+            </a>
+          </div>
+
+          <div id="request-toast" class="hidden rounded-md bg-success/20 border border-success/40 p-gutter-sm text-on-surface font-body text-body-sm">
+            Access request sent to Maya Lin. You will be notified once approved.
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

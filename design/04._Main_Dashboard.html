@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Dashboard — TEAM HUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8b6b5580fea1f8a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#080B16',
+        'primary-container': '#3C0091',
+        'on-primary-container': '#E9DDFF',
+        'secondary': '#3B82F6',
+        'on-secondary': '#080B16',
+        'secondary-container': '#002E6A',
+        'on-secondary-container': '#D8E2FF',
+        'tertiary': '#22D3EE',
+        'on-tertiary': '#080B16',
+        'tertiary-container': '#00363E',
+        'on-tertiary-container': '#A2EEFF',
+        'surface': '#080B16',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#101629',
+        'surface-container': '#161E36',
+        'surface-container-high': '#1E2946',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E2946',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'danger': '#EF4444',
+        'on-danger': '#1E1C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row bg-surface">
+    <!-- Desktop Collapsible Left Sidebar -->
+    <aside class="hidden md:flex md:w-64 shrink-0 flex-col justify-between border-r border-outline/40 bg-surface-container-low/80 backdrop-blur-xl p-gutter-md min-h-screen sticky top-0">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <a href="../welcome/Welcome.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">TEAM HUB</span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/Dashboard.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary/20 border border-primary/40 text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-md">My Teams</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html#projects" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Projects</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-md">Tasks</span>
+          </a>
+          <a href="../chat/TeamChat.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">Messages</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="../member-management/MemberManagement.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-md">Members</span>
+          </a>
+          <a href="#meetings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-md">Meetings</span>
+          </a>
+          <a href="#files" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Shared Files</span>
+          </a>
+          <a href="#expenses" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Expenses</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-md">Notifications</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Current Local User Card -->
+      <div class="bg-surface-container/60 border border-outline/40 rounded-md p-gutter-sm flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-primary/50 shrink-0" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Alex Rivera</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Team Owner</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+      <!-- Top Bar -->
+      <header class="w-full border-b border-outline/40 bg-surface-container-low/60 backdrop-blur-md sticky top-0 z-20 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).showModal()" aria-label="Open navigation" class="md:hidden p-gutter-xs rounded bg-surface-container border border-outline/50 text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative hidden sm:flex items-center w-72 lg:w-96">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none">search</span>
+            <input type="search" placeholder="Search teams, tasks, files..." class="w-full rounded bg-surface-container/70 border border-outline/50 pl-gutter-xl pr-gutter-md py-gutter-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../team-creation/TeamCreation.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Create Team</span>
+          </a>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded bg-surface-container/70 border border-outline/50 flex items-center justify-center text-on-surface hover:border-primary/60">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-tertiary"></span>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-outline/60" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Welcome & Quick Actions -->
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Good morning, Alex Rivera</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Here&#39;s what&#39;s happening with your teams today.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="../task-management/TaskManagement.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container/70 border border-outline/50 text-on-surface font-label text-label-md hover:border-primary/60">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">add_task</span>
+              <span data-design-text-token="label-md">Create Task</span>
+            </a>
+            <a href="../member-management/MemberManagement.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container/70 border border-outline/50 text-on-surface font-label text-label-md hover:border-primary/60">
+              <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">person_add</span>
+              <span data-design-text-token="label-md">Invite Member</span>
+            </a>
+            <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-surface-container/70 border border-outline/50 text-on-surface font-label text-label-md hover:border-tertiary/60">
+              <span class="material-symbols-outlined text-title-md text-tertiary" aria-hidden="true">videocam</span>
+              <span data-design-text-token="label-md">Start Meeting</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Top 4 KPI Cards -->
+        <section aria-label="Workspace statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Teams</span>
+              <span class="material-symbols-outlined text-title-lg text-primary" aria-hidden="true">groups</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">3</p>
+            <span data-design-text-token="body-sm" class="text-body-sm text-success">All workspaces active</span>
+          </article>
+
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active Projects</span>
+              <span class="material-symbols-outlined text-title-lg text-secondary" aria-hidden="true">folder_open</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">7</p>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">2 due this week</span>
+          </article>
+
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pending Tasks</span>
+              <span class="material-symbols-outlined text-title-lg text-warning" aria-hidden="true">pending_actions</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">14</p>
+            <span data-design-text-token="body-sm" class="text-body-sm text-warning">4 high priority</span>
+          </article>
+
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Completed Tasks</span>
+              <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">task_alt</span>
+            </div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">38</p>
+            <span data-design-text-token="body-sm" class="text-body-sm text-tertiary tabular-nums">73% sprint velocity</span>
+          </article>
+        </section>
+
+        <!-- Main Grid: My Teams + My Tasks + Activity + Productivity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 8 Cols -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- My Teams -->
+            <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">My Teams</h2>
+                <a href="../team-workspace/TeamWorkspace.html" class="text-tertiary hover:text-tertiary/80 font-label text-label-md">View all</a>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <a href="../team-workspace/TeamWorkspace.html" class="bg-surface-container-low/80 border border-outline/50 hover:border-primary/60 rounded-lg p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFMwGmNCz0S4xne7IumOm02Os8_OwJThWSwpdLfiZK5GaWX-WZ41W-a-DXkR88WHdMKJmP452S8twjZRXJpRHdkN-Kk2krxGQuj8LaIleRStl0LncRERmXBfNM4hb1PD4ylzOHYbbsP_YpXHX3YWtEXwWnmXAYkIcKYkaj392WLGzKOJ8hSqIka8cs14baiWTjwX9Wpqi3GJi_RZa8yqjJ4S4cTJXBedxTu1BL13TqClGUTA3Fmo9R" alt="Nova Labs" class="w-12 h-12 rounded-md object-cover border border-outline/50 shrink-0" data-stitch-original-src="bc188d70872bcf3e===../../images/team_logo_nova.jpg">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Nova Labs</h3>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Owner</span>
+                    </div>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant tabular-nums">8 members • 4 projects</p>
+                  </div>
+                </a>
+
+                <a href="../team-workspace/TeamWorkspace.html" class="bg-surface-container-low/80 border border-outline/50 hover:border-primary/60 rounded-lg p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3WeyUfcUrQ67KGYKF0soECTcZ4HBIdgJOTiLQvtrpVuirHyG2RZV7imeBEhdGu_UKFLGIyhCyFF_kyLtUjUnae0qn3JWRPFOOss2o0BdQluWjyo8yppWWjR_ednm2wS1o8px2MoG13XSMi8QYF1COKiWv8P1dMN2zofOlOhTU_Lj29m77yz57FFGYtxrZjityJ_U9EZwYalIejVbbYnAifo96C4CiJAPpenhah8t5kBCP4WgA-gYl" alt="Hackathon 2026" class="w-12 h-12 rounded-md object-cover border border-outline/50 shrink-0" data-stitch-original-src="4d198604dba5301f===../../images/team_logo_hack.jpg">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Hackathon 2026</h3>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Lead</span>
+                    </div>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant tabular-nums">5 members • 2 projects</p>
+                  </div>
+                </a>
+              </div>
+            </section>
+
+            <!-- My Tasks -->
+            <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">My Tasks</h2>
+                <a href="../task-management/TaskManagement.html" class="text-tertiary hover:text-tertiary/80 font-label text-label-md">Open Kanban</a>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="bg-surface-container-low/70 border border-outline/40 rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">radio_button_unchecked</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Finalize glassmorphism component tokens</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Nova Labs • Due Dec 12</p>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-danger/20 text-on-surface border border-danger/60 font-label text-label-sm">High</span>
+                </div>
+
+                <div class="bg-surface-container-low/70 border border-outline/40 rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">timelapse</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Review hackathon pitch deck slides</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Hackathon 2026 • Due Dec 14</p>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning/20 text-warning border border-warning/40 font-label text-label-sm">In Review</span>
+                </div>
+
+                <div class="bg-surface-container-low/70 border border-outline/40 rounded-md p-gutter-md flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+                    <div>
+                      <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Set up LocalStorage profile persistence</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Nova Labs • Completed</p>
+                    </div>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-success/20 text-success border border-success/40 font-label text-label-sm">Done</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 4 Cols: Deadlines, Online Members, Recent Activity -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Productivity Overview -->
+            <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Productivity Overview</h2>
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="text-on-surface-variant">Nova Labs Sprint 4</span>
+                  <span class="text-tertiary font-label tabular-nums">78%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full bg-primary rounded-full w-4/5"></div>
+                </div>
+                <div class="flex items-center justify-between text-body-sm pt-gutter-xs">
+                  <span class="text-on-surface-variant">Hackathon 2026</span>
+                  <span class="text-secondary font-label tabular-nums">62%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full bg-secondary rounded-full w-3/5"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Online Team Members -->
+            <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Team Members</h2>
+                <a href="../member-management/MemberManagement.html" class="text-tertiary font-label text-label-md">Manage</a>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="relative">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDA_rVTZ2Jurj1kx8gUtnutm09lsIXTt6yR0Qvv-eKuLAfPgbSEAITTQmOErhCq75Q771RLes5vLc9onMjBzrGiwOgSmv7Bn8hNnTnl3u51yB1IjHwl4uNG-TpnY8z2nDWq7JW1dXWC7A7hqItVy4XzfZFLPFjfNF__NFCqfh22vXYfoPZgqPXzGQxwgt6X_C-uH6LuIr2CiHDaiEZMayOlOz02QRvnZuunIMiSGEQrU0S7Zvo" alt="Maya Lin" class="w-9 h-9 rounded-full object-cover" data-stitch-original-src="89c40dfb77965232===../../images/avatar_maya.jpg">
+                      <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                    </div>
+                    <div>
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Maya Lin</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Team Lead</p>
+                    </div>
+                  </div>
+                  <a href="../chat/TeamChat.html" class="text-on-surface-variant hover:text-primary" aria-label="Message Maya Lin">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble</span>
+                  </a>
+                </div>
+
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="relative">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw9AM5eevQeSmpP7Y35S88tW2SNau3za11nnCBBIQs-XDYKG2toN6RHvv-GU1M6i414n93K9Jy4Js8Ldon-OVDYiubd0sKcRAGxH-QDYrzuTH9M8Bk1cwdy8pHhzXqi3w4aGaoKV__rW8VS56zK_jOl4hKqyMSvxt-AGWl2LGCDO_VLtYq-hqPuNPokNKKSugGENfJKLMaYDSjZvkn4mAwVzPjXg-7EtWlGmDpXJ1MRCJG2HNukA" alt="Marcus Vance" class="w-9 h-9 rounded-full object-cover" data-stitch-original-src="2ab4db0f585960c8===../../images/avatar_marcus.jpg">
+                      <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface"></span>
+                    </div>
+                    <div>
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Marcus Vance</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Team Admin</p>
+                    </div>
+                  </div>
+                  <a href="../chat/TeamChat.html" class="text-on-surface-variant hover:text-primary" aria-label="Message Marcus Vance">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Recent Activity</h2>
+              <ul class="flex flex-col gap-gutter-sm text-body-sm text-on-surface-variant">
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md text-tertiary shrink-0" aria-hidden="true">upload_file</span>
+                  <span><strong class="text-on-surface font-medium">Priya Nair</strong> shared <em class="not-italic text-on-surface">UX_Research_v2.pdf</em> • 12m ago</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md text-success shrink-0" aria-hidden="true">task_alt</span>
+                  <span><strong class="text-on-surface font-medium">Jordan Kim</strong> completed <em class="not-italic text-on-surface">API Rate Limiter</em> • 1h ago</span>
+                </li>
+                <li class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md text-primary shrink-0" aria-hidden="true">person_add</span>
+                  <span><strong class="text-on-surface font-medium">Marcus Vance</strong> invited 2 teammates • 3h ago</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-low/95 backdrop-blur-xl border-t border-outline/50 px-gutter-md py-gutter-xs flex items-center justify-around">
+      <a href="../dashboard/Dashboard.html" class="flex flex-col items-center gap-gutter-xs text-tertiary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+        <span class="text-label-sm font-label">Home</span>
+      </a>
+      <a href="../team-workspace/TeamWorkspace.html" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+        <span class="text-label-sm font-label">Teams</span>
+      </a>
+      <a href="../task-management/TaskManagement.html" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_box</span>
+        <span class="text-label-sm font-label">Tasks</span>
+      </a>
+      <a href="../chat/TeamChat.html" class="flex flex-col items-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat</span>
+        <span class="text-label-sm font-label">Chat</span>
+      </a>
+    </nav>
+
+    <!-- Mobile Slide-out Drawer -->
+    <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" class="bg-surface-container-low/95 backdrop-blur-xl border-r border-outline/60 p-gutter-lg text-on-surface min-h-screen w-72 m-0 backdrop:bg-surface/80">
+      <header class="flex items-center justify-between mb-gutter-lg">
+        <span class="font-headline text-title-lg text-on-surface">TEAM HUB</span>
+        <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).close()" aria-label="Close navigation" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <nav class="flex flex-col gap-gutter-xs">
+        <a href="../dashboard/Dashboard.html" class="px-gutter-md py-gutter-sm rounded bg-primary/20 text-on-surface font-label text-label-md">Overview</a>
+        <a href="../team-workspace/TeamWorkspace.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">My Teams</a>
+        <a href="../task-management/TaskManagement.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Tasks</a>
+        <a href="../chat/TeamChat.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Messages</a>
+        <a href="../member-management/MemberManagement.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Members</a>
+      </nav>
+    </dialog>
+  </div>
+
+
+</body></html>

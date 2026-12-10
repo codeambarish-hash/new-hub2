@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Team Wizard — TEAM HUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8b6b5580fea1f8a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#080B16',
+        'primary-container': '#3C0091',
+        'on-primary-container': '#E9DDFF',
+        'secondary': '#3B82F6',
+        'on-secondary': '#080B16',
+        'secondary-container': '#002E6A',
+        'on-secondary-container': '#D8E2FF',
+        'tertiary': '#22D3EE',
+        'on-tertiary': '#080B16',
+        'tertiary-container': '#00363E',
+        'on-tertiary-container': '#A2EEFF',
+        'surface': '#080B16',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#101629',
+        'surface-container': '#161E36',
+        'surface-container-high': '#1E2946',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E2946',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'danger': '#EF4444',
+        'on-danger': '#1E1C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface">
+    <!-- Top Onboarding Header -->
+    <header class="w-full border-b border-outline/40 bg-surface-container-low/70 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../welcome/Welcome.html" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Welcome</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">TEAM HUB</span>
+        </div>
+        <a href="../join-team/JoinTeam.html" class="text-tertiary hover:text-tertiary/80 font-label text-label-md">
+          <span data-design-text-token="label-md">Join a Team instead</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Wizard Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Create a new team</h1>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Set up your workspace, configure member capacity, and generate an invite code.</p>
+      </div>
+
+      <!-- 5-Step Progress Indicator -->
+      <nav aria-label="Team creation steps" class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-md">
+        <ol class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm" id="wizard-stepper">
+          <li data-step-ind="1" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-primary/20 border border-primary/50">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Basic Info</span>
+          </li>
+          <li data-step-ind="2" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-low/50 border border-outline/30">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Configure</span>
+          </li>
+          <li data-step-ind="3" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-low/50 border border-outline/30">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Invite</span>
+          </li>
+          <li data-step-ind="4" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-low/50 border border-outline/30">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">4</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Access</span>
+          </li>
+          <li data-step-ind="5" class="flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-low/50 border border-outline/30">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">5</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Complete</span>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Wizard Card -->
+      <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Step 1: Basic Information -->
+        <div id="step-1" class="flex flex-col gap-gutter-lg">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-lg overflow-hidden border border-primary/50 bg-surface-container-low shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFMwGmNCz0S4xne7IumOm02Os8_OwJThWSwpdLfiZK5GaWX-WZ41W-a-DXkR88WHdMKJmP452S8twjZRXJpRHdkN-Kk2krxGQuj8LaIleRStl0LncRERmXBfNM4hb1PD4ylzOHYbbsP_YpXHX3YWtEXwWnmXAYkIcKYkaj392WLGzKOJ8hSqIka8cs14baiWTjwX9Wpqi3GJi_RZa8yqjJ4S4cTJXBedxTu1BL13TqClGUTA3Fmo9R" alt="Team logo preview" class="w-full h-full object-cover" data-stitch-original-src="bc188d70872bcf3e===../../images/team_logo_nova.jpg">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Basic Information</h2>
+              <button type="button" class="self-start px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline/60 text-on-surface font-label text-label-md hover:border-primary/60 transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Upload team logo</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Team name</span>
+              <input id="team-name-input" type="text" value="Nova Labs" placeholder="e.g. Nova Labs" required class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Category</span>
+              <select class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>Startup / Product Team</option>
+                <option>Hackathon Team</option>
+                <option>University / Capstone Project</option>
+                <option>Engineering Organization</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Team description</span>
+            <textarea rows="3" class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">Building the next-gen collaborative AI workspace for student and startup builders.</textarea>
+          </label>
+        </div>
+
+        <!-- Step 2: Team Configuration -->
+        <div id="step-2" class="hidden flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Team Configuration</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Maximum member capacity</span>
+              <input type="number" value="15" min="2" max="100" class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Privacy setting</span>
+              <select class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>Private — Invite code or link required</option>
+                <option>Public — Discoverable in directory</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="bg-surface-container-low/70 border border-outline/40 rounded-md p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Require leader approval to join</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">New members enter a pending request queue before accessing files and chat.</p>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container border-outline text-primary focus:ring-primary">
+          </label>
+        </div>
+
+        <!-- Step 3: Invite Members -->
+        <div id="step-3" class="hidden flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Invite Members</h2>
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <input id="invite-email-input" type="email" placeholder="teammate@novalabs.io" class="flex-1 rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <button type="button" onclick="addInvitee()" class="px-gutter-lg py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-lg shrink-0">
+              <span data-design-text-token="label-lg">Add Invitee</span>
+            </button>
+          </div>
+
+          <div id="invitee-list" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between bg-surface-container-low/70 border border-outline/40 rounded-md px-gutter-md py-gutter-sm">
+              <span data-design-text-token="body-md" class="text-body-md text-on-surface">maya.lin@novalabs.io</span>
+              <button type="button" onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-danger text-label-md font-label">Remove</button>
+            </div>
+            <div class="flex items-center justify-between bg-surface-container-low/70 border border-outline/40 rounded-md px-gutter-md py-gutter-sm">
+              <span data-design-text-token="body-md" class="text-body-md text-on-surface">marcus.v@novalabs.io</span>
+              <button type="button" onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-danger text-label-md font-label">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Team Access -->
+        <div id="step-4" class="hidden flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Team Access &amp; Invitation Code</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <div class="bg-surface-container-low/80 border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+              <div>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Unique Team ID</p>
+                <p data-design-text-token="mono-md" class="font-mono text-mono-md text-tertiary mt-gutter-xs">TH-NOVA-8492</p>
+              </div>
+              <div>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">6-Digit Invitation Code</p>
+                <div class="flex items-center justify-between gap-gutter-sm mt-gutter-xs">
+                  <span data-design-text-token="headline-lg" class="font-mono text-headline-lg text-on-surface tracking-widest tabular-nums">482910</span>
+                  <button type="button" class="px-gutter-md py-gutter-xs rounded bg-surface-container-high border border-outline/50 text-on-surface font-label text-label-md">
+                    <span data-design-text-token="label-md">Copy Code</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-low/80 border border-outline/50 rounded-lg p-gutter-lg flex items-center gap-gutter-lg">
+              <div class="w-24 h-24 rounded-md bg-on-surface text-surface flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-display-lg" aria-hidden="true">qr_code_2</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Shareable QR &amp; Link</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Teammates can scan or enter code 482910 on the Join Team screen.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Complete -->
+        <div id="step-5" class="hidden flex flex-col items-center text-center gap-gutter-md py-gutter-lg">
+          <div class="w-16 h-16 rounded-full bg-success/20 border border-success/50 text-success flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">check_circle</span>
+          </div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Nova Labs is ready</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant max-w-md">
+            Your team workspace has been saved locally. Jump straight into the dashboard to create projects, assign tasks, and invite teammates.
+          </p>
+          <a href="../dashboard/Dashboard.html" class="mt-gutter-sm inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Enter Workspace</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Wizard Footer Controls -->
+        <footer id="wizard-footer" class="flex items-center justify-between pt-gutter-md border-t border-outline/40">
+          <button id="btn-prev" type="button" onclick="changeStep(-1)" disabled class="px-gutter-lg py-gutter-sm rounded bg-surface-container-low border border-outline/50 text-on-surface-variant font-label text-label-lg disabled:cursor-not-allowed">
+            <span data-design-text-token="label-lg">Previous</span>
+          </button>
+          <button id="btn-next" type="button" onclick="changeStep(1)" class="px-gutter-xl py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary/90 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Continue</span>
+          </button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    function changeStep(delta) {
+      const next = currentStep + delta;
+      if (next < 1 || next > 5) return;
+      document.getElementById('step-' + currentStep).classList.add('hidden');
+      document.getElementById('step-' + next).classList.remove('hidden');
+      currentStep = next;
+
+      document.getElementById('btn-prev').disabled = currentStep === 1;
+      document.getElementById('wizard-footer').classList.toggle('hidden', currentStep === 5);
+
+      document.querySelectorAll('[data-step-ind]').forEach((el) => {
+        const s = Number(el.getAttribute('data-step-ind'));
+        const active = s === currentStep;
+        el.className = active
+          ? 'flex items-center gap-gutter-sm p-gutter-sm rounded bg-primary/20 border border-primary/50'
+          : 'flex items-center gap-gutter-sm p-gutter-sm rounded bg-surface-container-low/50 border border-outline/30';
+      });
+    }
+    function addInvitee() {
+      const input = document.getElementById('invite-email-input');
+      const val = input.value.trim();
+      if (!val) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between bg-surface-container-low/70 border border-outline/40 rounded-md px-gutter-md py-gutter-sm';
+      row.innerHTML = `<span class="text-body-md text-on-surface">${val}</span><button type="button" onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-danger text-label-md font-label">Remove</button>`;
+      document.getElementById('invitee-list').appendChild(row);
+      input.value = '';
+    }
+  </script>
+
+
+</body></html>

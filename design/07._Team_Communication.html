@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Communication — TEAM HUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8b6b5580fea1f8a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#080B16',
+        'primary-container': '#3C0091',
+        'on-primary-container': '#E9DDFF',
+        'secondary': '#3B82F6',
+        'on-secondary': '#080B16',
+        'secondary-container': '#002E6A',
+        'on-secondary-container': '#D8E2FF',
+        'tertiary': '#22D3EE',
+        'on-tertiary': '#080B16',
+        'tertiary-container': '#00363E',
+        'on-tertiary-container': '#A2EEFF',
+        'surface': '#080B16',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#101629',
+        'surface-container': '#161E36',
+        'surface-container-high': '#1E2946',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E2946',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'danger': '#EF4444',
+        'on-danger': '#1E1C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row bg-surface">
+    <!-- Desktop Collapsible Left Sidebar -->
+    <aside class="hidden md:flex md:w-64 shrink-0 flex-col justify-between border-r border-outline/40 bg-surface-container-low/80 backdrop-blur-xl p-gutter-md min-h-screen sticky top-0">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../welcome/Welcome.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">TEAM HUB</span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-md">My Teams</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html#projects" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Projects</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-md">Tasks</span>
+          </a>
+          <a href="../chat/TeamChat.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary/20 border border-primary/40 text-on-surface font-label text-label-md">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">Messages</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="../member-management/MemberManagement.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-md">Members</span>
+          </a>
+          <a href="#meetings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-md">Meetings</span>
+          </a>
+          <a href="#files" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Shared Files</span>
+          </a>
+          <a href="#expenses" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Expenses</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-md">Notifications</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-surface-container/60 border border-outline/40 rounded-md p-gutter-sm flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-primary/50 shrink-0" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Alex Rivera</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Team Owner</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main 3-Pane Messaging Layout -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="w-full border-b border-outline/40 bg-surface-container-low/60 backdrop-blur-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).showModal()" aria-label="Open navigation" class="md:hidden p-gutter-xs rounded bg-surface-container border border-outline/50 text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface"># design-sprint</h1>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Nova Labs • Communicating via Team Hub ID</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success/20 text-success border border-success/40 font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            4 online
+          </span>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-outline/60" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        </div>
+      </header>
+
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0">
+        <!-- Left Channel & DM List -->
+        <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-outline/40 bg-surface-container-low/40 p-gutter-md flex flex-col gap-gutter-lg">
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-sm text-on-surface-variant text-title-md pointer-events-none">search</span>
+            <input type="search" placeholder="Search messages..." class="w-full rounded bg-surface-container/70 border border-outline/50 pl-gutter-xl pr-gutter-sm py-gutter-xs text-body-sm text-on-surface placeholder:text-on-surface-variant">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider px-gutter-xs">Team Channels</p>
+            <button type="button" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded bg-primary/20 text-on-surface font-label text-label-md">
+              <span># design-sprint</span>
+              <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span># general</span>
+            </button>
+            <button type="button" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span># engineering</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider px-gutter-xs">Direct Messages</p>
+            <button type="button" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDA_rVTZ2Jurj1kx8gUtnutm09lsIXTt6yR0Qvv-eKuLAfPgbSEAITTQmOErhCq75Q771RLes5vLc9onMjBzrGiwOgSmv7Bn8hNnTnl3u51yB1IjHwl4uNG-TpnY8z2nDWq7JW1dXWC7A7hqItVy4XzfZFLPFjfNF__NFCqfh22vXYfoPZgqPXzGQxwgt6X_C-uH6LuIr2CiHDaiEZMayOlOz02QRvnZuunIMiSGEQrU0S7Zvo" alt="Maya Lin" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="89c40dfb77965232===../../images/avatar_maya.jpg">
+              <span>Maya Lin</span>
+            </button>
+            <button type="button" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw9AM5eevQeSmpP7Y35S88tW2SNau3za11nnCBBIQs-XDYKG2toN6RHvv-GU1M6i414n93K9Jy4Js8Ldon-OVDYiubd0sKcRAGxH-QDYrzuTH9M8Bk1cwdy8pHhzXqi3w4aGaoKV__rW8VS56zK_jOl4hKqyMSvxt-AGWl2LGCDO_VLtYq-hqPuNPokNKKSugGENfJKLMaYDSjZvkn4mAwVzPjXg-7EtWlGmDpXJ1MRCJG2HNukA" alt="Marcus Vance" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="2ab4db0f585960c8===../../images/avatar_marcus.jpg">
+              <span>Marcus Vance</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Center Message History & Composer -->
+        <section class="lg:col-span-6 flex flex-col justify-between p-gutter-lg gap-gutter-lg">
+          <div id="chat-feed" class="flex flex-col gap-gutter-md">
+            <!-- Message 1 -->
+            <article class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDA_rVTZ2Jurj1kx8gUtnutm09lsIXTt6yR0Qvv-eKuLAfPgbSEAITTQmOErhCq75Q771RLes5vLc9onMjBzrGiwOgSmv7Bn8hNnTnl3u51yB1IjHwl4uNG-TpnY8z2nDWq7JW1dXWC7A7hqItVy4XzfZFLPFjfNF__NFCqfh22vXYfoPZgqPXzGQxwgt6X_C-uH6LuIr2CiHDaiEZMayOlOz02QRvnZuunIMiSGEQrU0S7Zvo" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover shrink-0" data-stitch-original-src="89c40dfb77965232===../../images/avatar_maya.jpg">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-baseline gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Maya Lin</span>
+                  <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">10:04 AM</span>
+                </div>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Pushed the updated Kanban board cards and glassmorphism tokens to the workspace. Ready for review.</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+                  <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline/50 text-label-sm text-on-surface tabular-nums">+2</span>
+                  <span class="text-label-sm text-tertiary font-label">2 replies in thread</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Message 2 with File Attachment -->
+            <article class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-zZVubzHvXLBiH-Zfkg_IDHZiuJBpUQhbBeW5XI5KmCl6zkfxu2-hynLEvn5NoraNVCUJpjOS0tffDx8TOB9QzgPWHACss-De6rfUv9JjfEkEdokTOFPsgfjnpjIOaQ_N2aDGFks0Z_t5GNekxjy31iCtF5txfhsUlecUNjOYqoa5vhQF3yr8ggHNBe2y9jhw0TN2vZbAhyakdUJsfm_e9sGftF4oZ3QkcP7uu1n9xN3FkkG" alt="Priya Nair" class="w-10 h-10 rounded-full object-cover shrink-0" data-stitch-original-src="b120fa2367fe26e2===../../images/avatar_priya.jpg">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-baseline gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Priya Nair</span>
+                  <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">10:09 AM</span>
+                </div>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Here is the latest onboarding flow spec for Team Creation and Join Team:</p>
+                <div class="bg-surface-container/70 border border-outline/50 rounded-md p-gutter-sm flex items-center justify-between gap-gutter-md max-w-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-lg text-tertiary" aria-hidden="true">picture_as_pdf</span>
+                    <div>
+                      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">TeamHub_Onboarding_Spec.pdf</p>
+                      <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">2.4 MB</p>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">download</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Message 3: Self -->
+            <article class="flex items-start gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-10 h-10 rounded-full object-cover shrink-0" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-baseline gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Alex Rivera</span>
+                  <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">10:11 AM • Read</span>
+                </div>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Looks super clean. Let&#39;s sync in the 2:00 PM sprint check-in.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Message Composer -->
+          <form onsubmit="sendMsg(event)" class="bg-surface-container/70 backdrop-blur-md border border-outline/60 rounded-lg p-gutter-sm flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Attach file" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">attach_file</span>
+            </button>
+            <button type="button" aria-label="Add emoji" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mood</span>
+            </button>
+            <input id="chat-input" type="text" placeholder="Message #design-sprint..." class="flex-1 bg-transparent border-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+            <button type="button" aria-label="Voice message" class="p-gutter-xs rounded text-on-surface-variant hover:text-tertiary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+            </button>
+            <button type="submit" class="px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary/90">
+              Send
+            </button>
+          </form>
+        </section>
+
+        <!-- Right Panel: Online Members & Shared Media -->
+        <aside class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-outline/40 bg-surface-container-low/40 p-gutter-md flex flex-col gap-gutter-lg">
+          <div>
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-gutter-sm">Online Members (4)</h2>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+                <span class="text-body-sm text-on-surface">Alex Rivera</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDA_rVTZ2Jurj1kx8gUtnutm09lsIXTt6yR0Qvv-eKuLAfPgbSEAITTQmOErhCq75Q771RLes5vLc9onMjBzrGiwOgSmv7Bn8hNnTnl3u51yB1IjHwl4uNG-TpnY8z2nDWq7JW1dXWC7A7hqItVy4XzfZFLPFjfNF__NFCqfh22vXYfoPZgqPXzGQxwgt6X_C-uH6LuIr2CiHDaiEZMayOlOz02QRvnZuunIMiSGEQrU0S7Zvo" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="89c40dfb77965232===../../images/avatar_maya.jpg">
+                <span class="text-body-sm text-on-surface">Maya Lin</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw9AM5eevQeSmpP7Y35S88tW2SNau3za11nnCBBIQs-XDYKG2toN6RHvv-GU1M6i414n93K9Jy4Js8Ldon-OVDYiubd0sKcRAGxH-QDYrzuTH9M8Bk1cwdy8pHhzXqi3w4aGaoKV__rW8VS56zK_jOl4hKqyMSvxt-AGWl2LGCDO_VLtYq-hqPuNPokNKKSugGENfJKLMaYDSjZvkn4mAwVzPjXg-7EtWlGmDpXJ1MRCJG2HNukA" alt="Marcus Vance" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="2ab4db0f585960c8===../../images/avatar_marcus.jpg">
+                <span class="text-body-sm text-on-surface">Marcus Vance</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-zZVubzHvXLBiH-Zfkg_IDHZiuJBpUQhbBeW5XI5KmCl6zkfxu2-hynLEvn5NoraNVCUJpjOS0tffDx8TOB9QzgPWHACss-De6rfUv9JjfEkEdokTOFPsgfjnpjIOaQ_N2aDGFks0Z_t5GNekxjy31iCtF5txfhsUlecUNjOYqoa5vhQF3yr8ggHNBe2y9jhw0TN2vZbAhyakdUJsfm_e9sGftF4oZ3QkcP7uu1n9xN3FkkG" alt="Priya Nair" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="b120fa2367fe26e2===../../images/avatar_priya.jpg">
+                <span class="text-body-sm text-on-surface">Priya Nair</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-gutter-sm">Shared Media</h2>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6V3J1UvchWATJWGIT9L2rvuplHyAojPcqqnnH0zPYi_ox3b1jJwINAtnpLHBPbFdVUUiQdO-bJpTjfHdoxEDpmWysK5bVzKhORxcCB09xkVs8FnqKpzuyYCfqxyzCyC3OwanrA7gqkNLzqzYzYtVpvKX1Ys2Szf3beHEztnLDbETPA27n8abj76mkok9x4Ggq36uE7BNHCs-SnXWd2BH1PKZEPru4uLxHR2OgCR_kAgpU9Pjxdb0MopLas0c" alt="Shared UI preview" class="w-full h-16 object-cover rounded border border-outline/40" data-stitch-original-src="8b03213b8816892a===../../images/welcome_collab_glass.jpg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFMwGmNCz0S4xne7IumOm02Os8_OwJThWSwpdLfiZK5GaWX-WZ41W-a-DXkR88WHdMKJmP452S8twjZRXJpRHdkN-Kk2krxGQuj8LaIleRStl0LncRERmXBfNM4hb1PD4ylzOHYbbsP_YpXHX3YWtEXwWnmXAYkIcKYkaj392WLGzKOJ8hSqIka8cs14baiWTjwX9Wpqi3GJi_RZa8yqjJ4S4cTJXBedxTu1BL13TqClGUTA3Fmo9R" alt="Team logo asset" class="w-full h-16 object-cover rounded border border-outline/40" data-stitch-original-src="bc188d70872bcf3e===../../images/team_logo_nova.jpg">
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" class="bg-surface-container-low/95 backdrop-blur-xl border-r border-outline/60 p-gutter-lg text-on-surface min-h-screen w-72 m-0 backdrop:bg-surface/80">
+      <header class="flex items-center justify-between mb-gutter-lg">
+        <span class="font-headline text-title-lg text-on-surface">TEAM HUB</span>
+        <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).close()" aria-label="Close navigation" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <nav class="flex flex-col gap-gutter-xs">
+        <a href="../dashboard/Dashboard.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Overview</a>
+        <a href="../team-workspace/TeamWorkspace.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">My Teams</a>
+        <a href="../task-management/TaskManagement.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Tasks</a>
+        <a href="../chat/TeamChat.html" class="px-gutter-md py-gutter-sm rounded bg-primary/20 text-on-surface font-label text-label-md">Messages</a>
+        <a href="../member-management/MemberManagement.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Members</a>
+      </nav>
+    </dialog>
+  </div>
+
+  <script data-stitch-original-script="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const feed = document.getElementById('chat-feed');
+      const item = document.createElement('article');
+      item.className = 'flex items-start gap-gutter-md';
+      item.innerHTML = `<img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-10 h-10 rounded-full object-cover shrink-0"><div class="flex-1 flex flex-col gap-gutter-xs"><div class="flex items-baseline gap-gutter-sm"><span class="font-title text-title-md text-on-surface">Alex Rivera</span><span class="text-body-sm text-on-surface-variant">Just now</span></div><p class="text-body-md text-on-surface-variant">${text}</p></div>`;
+      feed.appendChild(item);
+      input.value = '';
+    }
+  </script>
+
+
+</body></html>

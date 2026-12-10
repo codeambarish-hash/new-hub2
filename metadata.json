@@ -1,0 +1,6 @@
+{
+  "name": "TEAM HUB",
+  "description": "Collaborative team workspace for managing projects, tasks, members, and communication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

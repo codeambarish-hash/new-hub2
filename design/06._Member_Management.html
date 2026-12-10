@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Management — TEAM HUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8b6b5580fea1f8a2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#080B16',
+        'primary-container': '#3C0091',
+        'on-primary-container': '#E9DDFF',
+        'secondary': '#3B82F6',
+        'on-secondary': '#080B16',
+        'secondary-container': '#002E6A',
+        'on-secondary-container': '#D8E2FF',
+        'tertiary': '#22D3EE',
+        'on-tertiary': '#080B16',
+        'tertiary-container': '#00363E',
+        'on-tertiary-container': '#A2EEFF',
+        'surface': '#080B16',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#101629',
+        'surface-container': '#161E36',
+        'surface-container-high': '#1E2946',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E2946',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'danger': '#EF4444',
+        'on-danger': '#1E1C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col md:flex-row bg-surface">
+    <!-- Desktop Collapsible Left Sidebar -->
+    <aside class="hidden md:flex md:w-64 shrink-0 flex-col justify-between border-r border-outline/40 bg-surface-container-low/80 backdrop-blur-xl p-gutter-md min-h-screen sticky top-0">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../welcome/Welcome.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded bg-primary/20 border border-primary/50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">TEAM HUB</span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-md">My Teams</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html#projects" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Projects</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_box</span>
+            <span data-design-text-token="label-md">Tasks</span>
+          </a>
+          <a href="../chat/TeamChat.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">Messages</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">3</span>
+          </a>
+          <a href="../member-management/MemberManagement.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary/20 border border-primary/40 text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-md">Members</span>
+          </a>
+          <a href="#meetings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-md">Meetings</span>
+          </a>
+          <a href="#files" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Shared Files</span>
+          </a>
+          <a href="#expenses" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Expenses</span>
+          </a>
+          <a href="#notifications" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-md">Notifications</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60 font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-surface-container/60 border border-outline/40 rounded-md p-gutter-sm flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-primary/50 shrink-0" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Alex Rivera</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Team Owner</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+      <header class="w-full border-b border-outline/40 bg-surface-container-low/60 backdrop-blur-md sticky top-0 z-20 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).showModal()" aria-label="Open navigation" class="md:hidden p-gutter-xs rounded bg-surface-container border border-outline/50 text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative hidden sm:flex items-center w-72 lg:w-96">
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none">search</span>
+            <input type="search" placeholder="Search members by name or role..." class="w-full rounded bg-surface-container/70 border border-outline/50 pl-gutter-xl pr-gutter-md py-gutter-xs text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../team-creation/TeamCreation.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Create Team</span>
+          </a>
+          <button type="button" aria-label="Notifications" class="relative w-9 h-9 rounded bg-surface-container/70 border border-outline/50 flex items-center justify-center text-on-surface hover:border-primary/60">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-tertiary"></span>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-9 h-9 rounded-full object-cover border border-outline/60" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Header -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Member Management</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Manage Nova Labs members, assign Team Leads, and configure role permissions.</p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;invite-modal&#39;).showModal()" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary/90">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+            <span data-design-text-token="label-lg">Invite Member</span>
+          </button>
+        </section>
+
+        <!-- Member Cards Grid -->
+        <section aria-label="Team members" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Member 1: Owner -->
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAq6FibbPTUJrGSndwpEEXJxGANucJ7VmbYnIo3CCawqmXEjSit2W-4_YDscrU_FdfHYpjGnkpnlpPlxiDwDKCGSprQ-tspAUKxEdCIsmwbmSHUzD4b-VviPh1buUxkFUn1kLhatydF_T_O51lFQFQVJ1WDT-jgH7TyWoV_Ysn53l34dL8AmmUeucF5T1PG8r_RVWXAdQG4Hup_vXu-40ZC9Tx_7l-1lO9FlGmmm4CLc3TX_A" alt="Alex Rivera" class="w-12 h-12 rounded-full object-cover border border-primary/50" data-stitch-original-src="f813e52e94b7bb3b===../../images/avatar_alex.jpg">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Alex Rivera</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">alex@novalabs.io</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Team Owner</span>
+            </div>
+            <div class="flex items-center justify-between text-body-sm text-on-surface-variant pt-gutter-sm border-t border-outline/30">
+              <span>Joined Oct 12, 2026</span>
+              <span class="text-success font-label">Online</span>
+            </div>
+          </article>
+
+          <!-- Member 2: Team Admin -->
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCw9AM5eevQeSmpP7Y35S88tW2SNau3za11nnCBBIQs-XDYKG2toN6RHvv-GU1M6i414n93K9Jy4Js8Ldon-OVDYiubd0sKcRAGxH-QDYrzuTH9M8Bk1cwdy8pHhzXqi3w4aGaoKV__rW8VS56zK_jOl4hKqyMSvxt-AGWl2LGCDO_VLtYq-hqPuNPokNKKSugGENfJKLMaYDSjZvkn4mAwVzPjXg-7EtWlGmDpXJ1MRCJG2HNukA" alt="Marcus Vance" class="w-12 h-12 rounded-full object-cover border border-outline/50" data-stitch-original-src="2ab4db0f585960c8===../../images/avatar_marcus.jpg">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">marcus@novalabs.io</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Team Admin</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline/30">
+              <select aria-label="Change role for Marcus Vance" class="rounded bg-surface-container-low border border-outline/50 px-gutter-sm py-gutter-xs text-label-md text-on-surface">
+                <option selected>Team Admin</option>
+                <option>Team Lead</option>
+                <option>Member</option>
+              </select>
+              <button type="button" class="text-danger hover:text-danger/80 font-label text-label-md">Remove</button>
+            </div>
+          </article>
+
+          <!-- Member 3: Team Lead -->
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDA_rVTZ2Jurj1kx8gUtnutm09lsIXTt6yR0Qvv-eKuLAfPgbSEAITTQmOErhCq75Q771RLes5vLc9onMjBzrGiwOgSmv7Bn8hNnTnl3u51yB1IjHwl4uNG-TpnY8z2nDWq7JW1dXWC7A7hqItVy4XzfZFLPFjfNF__NFCqfh22vXYfoPZgqPXzGQxwgt6X_C-uH6LuIr2CiHDaiEZMayOlOz02QRvnZuunIMiSGEQrU0S7Zvo" alt="Maya Lin" class="w-12 h-12 rounded-full object-cover border border-outline/50" data-stitch-original-src="89c40dfb77965232===../../images/avatar_maya.jpg">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Maya Lin</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">maya@novalabs.io</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Team Lead</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline/30">
+              <select aria-label="Change role for Maya Lin" class="rounded bg-surface-container-low border border-outline/50 px-gutter-sm py-gutter-xs text-label-md text-on-surface">
+                <option>Team Admin</option>
+                <option selected>Team Lead</option>
+                <option>Member</option>
+              </select>
+              <button type="button" class="text-danger hover:text-danger/80 font-label text-label-md">Remove</button>
+            </div>
+          </article>
+
+          <!-- Member 4: Member -->
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-zZVubzHvXLBiH-Zfkg_IDHZiuJBpUQhbBeW5XI5KmCl6zkfxu2-hynLEvn5NoraNVCUJpjOS0tffDx8TOB9QzgPWHACss-De6rfUv9JjfEkEdokTOFPsgfjnpjIOaQ_N2aDGFks0Z_t5GNekxjy31iCtF5txfhsUlecUNjOYqoa5vhQF3yr8ggHNBe2y9jhw0TN2vZbAhyakdUJsfm_e9sGftF4oZ3QkcP7uu1n9xN3FkkG" alt="Priya Nair" class="w-12 h-12 rounded-full object-cover border border-outline/50" data-stitch-original-src="b120fa2367fe26e2===../../images/avatar_priya.jpg">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Priya Nair</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">priya@novalabs.io</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant border border-outline/50 font-label text-label-sm">Member</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline/30">
+              <select aria-label="Change role for Priya Nair" class="rounded bg-surface-container-low border border-outline/50 px-gutter-sm py-gutter-xs text-label-md text-on-surface">
+                <option>Team Admin</option>
+                <option>Team Lead</option>
+                <option selected>Member</option>
+              </select>
+              <button type="button" class="text-danger hover:text-danger/80 font-label text-label-md">Remove</button>
+            </div>
+          </article>
+
+          <!-- Member 5: Member -->
+          <article class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="relative shrink-0">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAc6IXtEEPpHtuKMpbuzAqG8WdOjm-zlZy5pZuKiCBpHJmp4i0STAm-ol6NODmat3DxFqkCFGjTwOLCSDUCwG0krBMCitRXnT4DzFNZarVncbYM4-IapPybntr4f1wXyacZ2zm8wZWtzjwVwLJnbqpiuWArHvRv-lQmM9nCBwNOeV1PB12o1Va6f3sqg1BX44Wi0tkNjNZknhDUMpxE6SK2YVUScWaVKWLrs0YU0KjVJlouIazaAQ" alt="Jordan Kim" class="w-12 h-12 rounded-full object-cover border border-outline/50" data-stitch-original-src="7cc75bb04055c4b6===../../images/avatar_jordan.jpg">
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-outline ring-2 ring-surface" aria-label="Offline"></span>
+                </div>
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Jordan Kim</h2>
+                  <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">jordan@novalabs.io</p>
+                </div>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant border border-outline/50 font-label text-label-sm">Member</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline/30">
+              <select aria-label="Change role for Jordan Kim" class="rounded bg-surface-container-low border border-outline/50 px-gutter-sm py-gutter-xs text-label-md text-on-surface">
+                <option>Team Admin</option>
+                <option>Team Lead</option>
+                <option selected>Member</option>
+              </select>
+              <button type="button" class="text-danger hover:text-danger/80 font-label text-label-md">Remove</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Role Permissions Matrix -->
+        <section class="bg-surface-container/60 backdrop-blur-md border border-outline/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Role Permissions</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline/50 text-label-md font-label text-on-surface-variant">
+                  <th class="py-gutter-sm pr-gutter-md">Capability</th>
+                  <th class="py-gutter-sm px-gutter-md">Team Owner</th>
+                  <th class="py-gutter-sm px-gutter-md">Team Admin</th>
+                  <th class="py-gutter-sm px-gutter-md">Team Lead</th>
+                  <th class="py-gutter-sm pl-gutter-md">Member</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline/30 text-body-md text-on-surface">
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">Manage billing &amp; delete team</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
+                  <td class="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
+                  <td class="py-gutter-sm pl-gutter-md text-on-surface-variant">—</td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">Invite &amp; remove members</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
+                  <td class="py-gutter-sm pl-gutter-md text-on-surface-variant">—</td>
+                </tr>
+                <tr>
+                  <td class="py-gutter-sm pr-gutter-md">Create projects &amp; assign tasks</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm px-gutter-md text-success">Allowed</td>
+                  <td class="py-gutter-sm pl-gutter-md text-on-surface-variant">Self only</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Invite Member Modal -->
+    <dialog id="invite-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="bg-surface-container-high/95 backdrop-blur-xl border border-outline/60 rounded-xl p-gutter-lg text-on-surface max-w-md w-full backdrop:bg-surface/80 backdrop:backdrop-blur-sm">
+      <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+        <div>
+          <h2 class="font-title text-title-lg text-on-surface">Invite to Nova Labs</h2>
+          <p class="text-body-sm text-on-surface-variant">Share code 482910 or send an email invite.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;invite-modal&#39;).close()" aria-label="Close dialog" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="flex flex-col gap-gutter-md mb-gutter-lg">
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Teammate email</span>
+          <input type="email" placeholder="name@university.edu" class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface">
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Assign role</span>
+          <select class="w-full rounded bg-surface-container-low/80 border border-outline/60 px-gutter-md py-gutter-sm text-body-md text-on-surface">
+            <option>Member</option>
+            <option>Team Lead</option>
+            <option>Team Admin</option>
+          </select>
+        </label>
+      </div>
+      <footer class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;invite-modal&#39;).close()" class="px-gutter-md py-gutter-sm rounded bg-surface-container border border-outline/60 text-on-surface font-label text-label-lg">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;invite-modal&#39;).close()" class="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg">Send Invite</button>
+      </footer>
+    </dialog>
+
+    <dialog id="mobile-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" class="bg-surface-container-low/95 backdrop-blur-xl border-r border-outline/60 p-gutter-lg text-on-surface min-h-screen w-72 m-0 backdrop:bg-surface/80">
+      <header class="flex items-center justify-between mb-gutter-lg">
+        <span class="font-headline text-title-lg text-on-surface">TEAM HUB</span>
+        <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).close()" aria-label="Close navigation" class="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <nav class="flex flex-col gap-gutter-xs">
+        <a href="../dashboard/Dashboard.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Overview</a>
+        <a href="../team-workspace/TeamWorkspace.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">My Teams</a>
+        <a href="../task-management/TaskManagement.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Tasks</a>
+        <a href="../chat/TeamChat.html" class="px-gutter-md py-gutter-sm rounded text-on-surface-variant font-label text-label-md">Messages</a>
+        <a href="../member-management/MemberManagement.html" class="px-gutter-md py-gutter-sm rounded bg-primary/20 text-on-surface font-label text-label-md">Members</a>
+      </nav>
+    </dialog>
+  </div>
+
+
+</body></html>
