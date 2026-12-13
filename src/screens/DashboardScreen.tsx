@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { PriorityBadge } from '../components/PriorityBadge';
 import { Icon, SafeImage } from '../components/SafeMedia';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useWorkspace } from '../context/WorkspaceContext';
-import { computeTodoStats } from '../utils/workspaceLogic';
+import type { TaskPriority } from '../types/teamhub';
+import { computeTodoStats, cyclePriority, formatActivityTime } from '../utils/workspaceLogic';
 
 export const DashboardScreen: React.FC = () => {
   const {
@@ -14,6 +16,7 @@ export const DashboardScreen: React.FC = () => {
     tasks,
     todos,
     addTodo,
+    updateTodo,
     toggleTodo,
     activities,
     navigate,
@@ -21,6 +24,7 @@ export const DashboardScreen: React.FC = () => {
   } = useWorkspace();
 
   const [quickTodoTitle, setQuickTodoTitle] = useState('');
+  const [quickTodoPriority, setQuickTodoPriority] = useState<TaskPriority>('Medium');
 
   const q = searchQuery.trim().toLowerCase();
   const filteredTeams = q
@@ -38,8 +42,13 @@ export const DashboardScreen: React.FC = () => {
   const handleQuickAddTodo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickTodoTitle.trim()) return;
-    addTodo({ title: quickTodoTitle, teamId: activeTeam?.id ?? null });
+    addTodo({
+      title: quickTodoTitle,
+      priority: quickTodoPriority,
+      teamId: activeTeam?.id ?? null,
+    });
     setQuickTodoTitle('');
+    setQuickTodoPriority('Medium');
   };
 
   const greetingName = profile.displayName.trim();
@@ -152,8 +161,8 @@ export const DashboardScreen: React.FC = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleQuickAddTodo} className="flex items-center gap-gutter-sm">
-                <div className="relative flex-1 flex items-center">
+              <form onSubmit={handleQuickAddTodo} className="flex flex-wrap sm:flex-nowrap items-center gap-gutter-sm">
+                <div className="relative flex-1 min-w-[200px] flex items-center">
                   <Icon
                     name="edit"
                     className="absolute left-gutter-md text-primary text-title-md pointer-events-none"
@@ -167,6 +176,16 @@ export const DashboardScreen: React.FC = () => {
                     className="w-full rounded-md bg-white border border-slate-200 pl-10 pr-gutter-md py-gutter-xs text-body-md text-on-surface placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none"
                   />
                 </div>
+                <select
+                  value={quickTodoPriority}
+                  onChange={(e) => setQuickTodoPriority(e.target.value as TaskPriority)}
+                  aria-label="Quick task priority"
+                  className="rounded-md bg-white border border-slate-200 px-gutter-sm py-gutter-xs text-label-md font-label text-on-surface focus:border-primary focus:outline-none"
+                >
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
                 <button
                   type="submit"
                   className="px-gutter-md py-gutter-xs rounded-md bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 whitespace-nowrap"
@@ -206,13 +225,23 @@ export const DashboardScreen: React.FC = () => {
                           <Icon name="check" className="text-body-md" />
                         </button>
                         <div className="min-w-0">
-                          <p
-                            className={`font-title text-title-md truncate ${
-                              item.completed ? 'line-through text-on-surface-variant' : 'text-on-surface'
-                            }`}
-                          >
-                            {item.title}
-                          </p>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <p
+                              className={`font-title text-title-md truncate ${
+                                item.completed ? 'line-through text-on-surface-variant' : 'text-on-surface'
+                              }`}
+                            >
+                              {item.title}
+                            </p>
+                            <PriorityBadge
+                              priority={item.priority}
+                              compact
+                              onClick={() =>
+                                updateTodo(item.id, { priority: cyclePriority(item.priority) })
+                              }
+                              ariaLabel={`Change priority for "${item.title}", currently ${item.priority}`}
+                            />
+                          </div>
                           {item.dueDate && (
                             <p className="text-body-sm text-on-surface-variant">Due {item.dueDate}</p>
                           )}
@@ -222,7 +251,7 @@ export const DashboardScreen: React.FC = () => {
                         type="button"
                         onClick={() => navigate('todo')}
                         aria-label={`Edit "${item.title}" in To-Do List`}
-                        className="p-gutter-xs rounded-md text-on-surface-variant hover:text-primary"
+                        className="p-gutter-xs rounded-md text-on-surface-variant hover:text-primary shrink-0"
                       >
                         <Icon name="edit" className="text-title-md" />
                       </button>
@@ -344,35 +373,61 @@ export const DashboardScreen: React.FC = () => {
               )}
             </section>
 
-            {/* Recent Activity */}
+            {/* Recent Activity Timeline */}
             <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
-              <h2 className="font-title text-title-lg text-on-surface">Recent Activity</h2>
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <h2 className="font-title text-title-lg text-on-surface">Activity Timeline</h2>
+                <button
+                  type="button"
+                  onClick={() => navigate('activity')}
+                  className="text-primary font-label text-label-md hover:underline whitespace-nowrap"
+                >
+                  View Full Log
+                </button>
+              </div>
               {activities.length === 0 ? (
                 <p className="text-body-sm text-on-surface-variant">
-                  Your actions—creating teams, adding members, and ticking off tasks—will appear here.
+                  Your actions—task completions, project creation, and team member updates—will appear here.
                 </p>
               ) : (
-                <ul className="flex flex-col gap-gutter-sm text-body-sm text-on-surface-variant">
-                  {activities.slice(0, 6).map((act) => {
-                    const toneClass =
+                <ol className="relative flex flex-col">
+                  {activities.slice(0, 6).map((act, idx, list) => {
+                    const isLast = idx === list.length - 1;
+                    const nodeTone =
                       act.iconTone === 'success'
-                        ? 'text-success'
-                        : act.iconTone === 'primary'
-                          ? 'text-primary'
-                          : act.iconTone === 'warning'
-                            ? 'text-warning'
-                            : 'text-tertiary';
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : act.iconTone === 'warning'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : act.iconTone === 'tertiary'
+                            ? 'bg-sky-50 text-sky-700 border-sky-200'
+                            : 'bg-indigo-50 text-indigo-700 border-indigo-200';
                     return (
-                      <li key={act.id} className="flex items-start gap-gutter-sm">
-                        <Icon name={act.icon} className={`text-title-md shrink-0 ${toneClass}`} />
-                        <span>
-                          <strong className="text-on-surface font-medium">{act.actor}</strong> {act.action}{' '}
-                          <em className="not-italic text-on-surface">{act.target}</em> · {act.timeAgo}
+                      <li key={act.id} className="relative flex items-start gap-3 pb-4 last:pb-0">
+                        {!isLast && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[13px] top-7 bottom-0 w-px bg-slate-200/90"
+                          />
+                        )}
+                        <span
+                          className={`relative z-10 w-7 h-7 rounded-full border flex items-center justify-center shrink-0 ${nodeTone}`}
+                        >
+                          <Icon name={act.icon} className="text-[15px]" />
                         </span>
+                        <div className="min-w-0 flex-1 text-body-sm">
+                          <p className="text-on-surface-variant leading-snug">
+                            <strong className="text-on-surface font-medium">{act.actor}</strong> {act.action}{' '}
+                            <em className="not-italic font-medium text-on-surface">{act.target}</em>
+                          </p>
+                          <p className="text-xs text-on-surface-variant mt-0.5 tabular-nums">
+                            {formatActivityTime(act.timestamp, act.timeAgo)}
+                            {act.detail ? ` · ${act.detail}` : ''}
+                          </p>
+                        </div>
                       </li>
                     );
                   })}
-                </ul>
+                </ol>
               )}
             </section>
           </div>

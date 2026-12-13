@@ -1,8 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ExportBackupModal, triggerTextDownload } from '../components/ExportBackupModal';
 import { Icon } from '../components/SafeMedia';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useWorkspace } from '../context/WorkspaceContext';
 import type { SharedFileItem } from '../types/teamhub';
+import {
+  buildBackupData,
+  buildBackupFilename,
+  serializeBackupCsv,
+  serializeBackupJson,
+} from '../utils/exportBackup';
 
 export const SharedFilesScreen: React.FC = () => {
   const { activeTeam, files, addSharedFile, deleteSharedFile, searchQuery } = useWorkspace();
@@ -407,7 +414,11 @@ export const SettingsScreen: React.FC = () => {
   const {
     profile,
     updateProfile,
+    teams,
     activeTeam,
+    projects,
+    tasks,
+    todos,
     updateTeamSettings,
     rotateInviteCode,
     clearAllData,
@@ -421,6 +432,25 @@ export const SettingsScreen: React.FC = () => {
   const [teamDesc, setTeamDesc] = useState(activeTeam?.description || '');
   const [maxMembers, setMaxMembers] = useState(activeTeam?.maxMembers || 15);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+
+  const totalMembersCount = teams.reduce((sum, t) => sum + t.members.length, 0);
+  const totalTasksCount = tasks.length + todos.length;
+
+  const handleQuickExport = (format: 'json' | 'csv') => {
+    const payload = buildBackupData(
+      { teams, activeTeamId: activeTeam?.id ?? null, projects, tasks, todos },
+      { scope: 'all', selection: { tasks: true, projects: true, members: true } }
+    );
+    const filename = buildBackupFilename(payload.scopeName, format);
+    if (format === 'json') {
+      triggerTextDownload(filename, serializeBackupJson(payload), 'application/json;charset=utf-8');
+    } else {
+      triggerTextDownload(filename, serializeBackupCsv(payload, 'all'), 'text/csv;charset=utf-8');
+    }
+    setSavedBanner(`Downloaded ${filename} (${payload.counts.totalRecords} records).`);
+    setTimeout(() => setSavedBanner(null), 3000);
+  };
 
   useEffect(() => {
     setDisplayName(profile.displayName);
@@ -575,6 +605,65 @@ export const SettingsScreen: React.FC = () => {
             </section>
           )}
 
+          <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-title text-title-lg text-on-surface">Backup &amp; Data Export</h2>
+                <p className="text-body-sm text-on-surface-variant mt-0.5">
+                  Export all team tasks, to-dos, projects, and members as a JSON or CSV backup file.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExportModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-on-surface font-label text-xs hover:border-primary/40 transition-colors whitespace-nowrap self-start sm:self-auto"
+              >
+                <Icon name="tune" className="text-[16px] text-primary" />
+                <span>Configure Export</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div className="glass-subtle rounded-xl p-3">
+                <p className="text-xs text-on-surface-variant">Tasks &amp; To-Dos</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">
+                  {totalTasksCount}
+                </p>
+              </div>
+              <div className="glass-subtle rounded-xl p-3">
+                <p className="text-xs text-on-surface-variant">Projects</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">
+                  {projects.length}
+                </p>
+              </div>
+              <div className="glass-subtle rounded-xl p-3">
+                <p className="text-xs text-on-surface-variant">Members</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">
+                  {totalMembersCount}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleQuickExport('json')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 shadow-sm shadow-primary/20 transition-colors whitespace-nowrap"
+              >
+                <Icon name="data_object" className="text-[18px]" />
+                <span>Export JSON</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickExport('csv')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-primary/40 text-primary font-label text-label-md hover:bg-primary/5 transition-colors whitespace-nowrap"
+              >
+                <Icon name="table_view" className="text-[18px]" />
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </section>
+
           <div className="flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
@@ -596,6 +685,11 @@ export const SettingsScreen: React.FC = () => {
           </div>
         </form>
       </main>
+
+      <ExportBackupModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+      />
     </WorkspaceShell>
   );
 };

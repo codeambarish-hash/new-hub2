@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 import {
   addMemberToTeam,
   addTodoInState,
+  appendActivity,
+  computeActivitySummary,
   computeTodoStats,
   createEmptyWorkspaceState,
   createTeamInState,
+  cyclePriority,
   deleteTeamInState,
   deleteTodoInState,
+  filterActivities,
+  filterTodos,
   toggleTodoInState,
   updateTodoInState,
 } from './workspaceLogic';
@@ -107,4 +112,103 @@ test('to-do list supports pen write/edit, tick complete/uncomplete, and delete',
   // Delete
   state = deleteTodoInState(state, added.todo.id);
   assert.equal(state.todos.length, 0);
+});
+
+test('to-do priority levels, priority cycling, and All/Active/Completed filter tabs work accurately', () => {
+  let state = createEmptyWorkspaceState();
+  const highTask = addTodoInState(state, { title: 'Fix billing outage', priority: 'High' }, 6000);
+  state = highTask.state;
+  const medTask = addTodoInState(state, { title: 'Prepare sprint notes', priority: 'Medium' }, 6001);
+  state = medTask.state;
+  const lowTask = addTodoInState(state, { title: 'Tidy shared folder', priority: 'Low' }, 6002);
+  state = lowTask.state;
+
+  // Complete the low-priority task
+  state = toggleTodoInState(state, lowTask.todo.id, 6003);
+
+  assert.equal(filterTodos(state.todos, { statusFilter: 'all' }).length, 3);
+  assert.equal(filterTodos(state.todos, { statusFilter: 'active' }).length, 2);
+  assert.equal(filterTodos(state.todos, { statusFilter: 'completed' }).length, 1);
+  assert.equal(filterTodos(state.todos, { statusFilter: 'completed' })[0].title, 'Tidy shared folder');
+
+  // Filter by priority combined with status
+  assert.equal(filterTodos(state.todos, { statusFilter: 'active', priorityFilter: 'High' }).length, 1);
+  assert.equal(filterTodos(state.todos, { statusFilter: 'completed', priorityFilter: 'High' }).length, 0);
+
+  // Cycle priority High -> Medium -> Low -> High
+  assert.equal(cyclePriority('High'), 'Medium');
+  assert.equal(cyclePriority('Medium'), 'Low');
+  assert.equal(cyclePriority('Low'), 'High');
+
+  // Update task priority directly
+  state = updateTodoInState(state, medTask.todo.id, { priority: cyclePriority('Medium') });
+  assert.equal(state.todos.find((t) => t.id === medTask.todo.id)?.priority, 'Low');
+});
+
+test('activity timeline tracks task completions, project creation, and member updates with filtering', () => {
+  let state = createEmptyWorkspaceState();
+  const teamRes = createTeamInState(
+    state,
+    {
+      name: 'Orbit Works',
+      category: 'Product Team',
+      description: 'Release squad',
+      maxMembers: 10,
+      privacy: 'Private',
+      requireApproval: false,
+      invitees: [],
+    },
+    7000
+  );
+  state = teamRes.state;
+  state = addMemberToTeam(
+    state,
+    teamRes.team.id,
+    { name: 'Devon Brooks', role: 'Team Lead' },
+    7001
+  );
+
+  // Add project activity
+  state = {
+    ...state,
+    activities: appendActivity(
+      state.activities,
+      {
+        icon: 'folder_open',
+        iconTone: 'primary',
+        category: 'projects',
+        teamId: teamRes.team.id,
+        teamName: teamRes.team.name,
+        actor: 'You',
+        action: 'created project',
+        target: 'Q4 Launch',
+        detail: 'Lead: Devon Brooks',
+      },
+      'act-7002',
+      7002
+    ),
+  };
+
+  // Add and complete a to-do task
+  const todoRes = addTodoInState(
+    state,
+    { title: 'Ship release notes', priority: 'High', teamId: teamRes.team.id },
+    7003
+  );
+  state = toggleTodoInState(todoRes.state, todoRes.todo.id, 7004);
+
+  const summary = computeActivitySummary(state.activities);
+  assert.equal(summary.total, 5);
+  assert.equal(summary.tasks, 2);
+  assert.equal(summary.projects, 1);
+  assert.equal(summary.members, 2);
+  assert.equal(summary.completions, 1);
+
+  assert.equal(filterActivities(state.activities, { category: 'projects' }).length, 1);
+  assert.equal(filterActivities(state.activities, { category: 'tasks' }).length, 2);
+  assert.equal(filterActivities(state.activities, { category: 'members' }).length, 2);
+  assert.equal(
+    filterActivities(state.activities, { searchQuery: 'Q4 Launch' })[0].target,
+    'Q4 Launch'
+  );
 });

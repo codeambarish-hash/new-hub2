@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { DashboardMenuButton } from '../components/DashboardMenuButton';
 import { Icon, SafeImage } from '../components/SafeMedia';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { generateInviteCode, generateTeamCode } from '../utils/workspaceLogic';
@@ -110,13 +111,16 @@ export const CreateTeamScreen: React.FC = () => {
             <span className="font-headline text-title-md text-on-surface">TEAM HUB</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => navigate('join-team')}
-            className="text-primary hover:text-primary/80 font-label text-label-md whitespace-nowrap shrink-0"
-          >
-            Join a Team instead
-          </button>
+          <div className="flex items-center gap-gutter-sm shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('join-team')}
+              className="text-primary hover:text-primary/80 font-label text-label-md whitespace-nowrap shrink-0"
+            >
+              Join a Team instead
+            </button>
+            <DashboardMenuButton />
+          </div>
         </div>
       </header>
 

@@ -4,6 +4,7 @@ export type AppRoute =
   | 'join-team'
   | 'dashboard'
   | 'todo'
+  | 'activity'
   | 'team-workspace'
   | 'projects'
   | 'tasks'
@@ -115,14 +116,21 @@ export interface ExpenseItem {
   status: 'Settled' | 'Pending Split';
 }
 
+export type ActivityCategory = 'tasks' | 'projects' | 'members' | 'workspace';
+
 export interface ActivityItem {
   id: string;
   icon: string;
   iconTone: 'tertiary' | 'success' | 'primary' | 'warning';
+  category?: ActivityCategory;
+  teamId?: string | null;
+  teamName?: string;
   actor: string;
   action: string;
   target: string;
+  detail?: string;
   timeAgo: string;
+  timestamp?: number;
 }
 
 export interface NotificationItem {

@@ -69,6 +69,7 @@ const VALID_ROUTES: AppRoute[] = [
   'join-team',
   'dashboard',
   'todo',
+  'activity',
   'team-workspace',
   'projects',
   'tasks',
@@ -164,6 +165,7 @@ interface WorkspaceContextValue {
   toggleExpenseStatus: (expenseId: string) => void;
   deleteExpense: (expenseId: string) => void;
   activities: ActivityItem[];
+  clearActivities: () => void;
   notifications: NotificationItem[];
   unreadNotificationsCount: number;
   markNotificationRead: (id: string) => void;
@@ -305,8 +307,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         {
           icon: 'groups',
           iconTone: 'success',
+          category: 'members',
+          teamId: match.id,
+          teamName: match.name,
           actor: actorName,
-          action: 'opened team',
+          action: 'joined workspace',
           target: match.name,
         },
         `act-${Date.now()}`
@@ -340,53 +345,122 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const updateMemberRole = (teamId: string, memberId: string, role: MemberRole) => {
-    setState((prev) => ({
-      ...prev,
-      teams: prev.teams.map((t) =>
-        t.id === teamId
-          ? {
-              ...t,
-              members: t.members.map((m) => (m.id === memberId ? { ...m, role } : m)),
-            }
-          : t
-      ),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const team = prev.teams.find((t) => t.id === teamId);
+      const member = team?.members.find((m) => m.id === memberId);
+      const actor = prev.profile.displayName.trim() || 'Workspace Owner';
+      return {
+        ...prev,
+        teams: prev.teams.map((t) =>
+          t.id === teamId
+            ? {
+                ...t,
+                members: t.members.map((m) => (m.id === memberId ? { ...m, role } : m)),
+              }
+            : t
+        ),
+        activities: member
+          ? appendActivity(
+              prev.activities,
+              {
+                icon: 'badge',
+                iconTone: 'tertiary',
+                category: 'members',
+                teamId,
+                teamName: team?.name,
+                actor,
+                action: 'updated role for',
+                target: member.name,
+                detail: `Role changed to ${role}`,
+              },
+              `act-${now}`,
+              now
+            )
+          : prev.activities,
+      };
+    });
   };
 
   const removeMember = (teamId: string, memberId: string) => {
-    setState((prev) => ({
-      ...prev,
-      teams: prev.teams.map((t) =>
-        t.id === teamId ? { ...t, members: t.members.filter((m) => m.id !== memberId) } : t
-      ),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const team = prev.teams.find((t) => t.id === teamId);
+      const member = team?.members.find((m) => m.id === memberId);
+      const actor = prev.profile.displayName.trim() || 'Workspace Owner';
+      return {
+        ...prev,
+        teams: prev.teams.map((t) =>
+          t.id === teamId ? { ...t, members: t.members.filter((m) => m.id !== memberId) } : t
+        ),
+        activities: member
+          ? appendActivity(
+              prev.activities,
+              {
+                icon: 'person_remove',
+                iconTone: 'warning',
+                category: 'members',
+                teamId,
+                teamName: team?.name,
+                actor,
+                action: 'removed member',
+                target: member.name,
+                detail: `Former role: ${member.role}`,
+              },
+              `act-${now}`,
+              now
+            )
+          : prev.activities,
+      };
+    });
   };
 
   const approveJoinRequest = (teamId: string, requestId: string) => {
-    setState((prev) => ({
-      ...prev,
-      teams: prev.teams.map((t) => {
-        if (t.id !== teamId) return t;
-        const req = t.pendingRequests.find((r) => r.id === requestId);
-        if (!req) return t;
-        return {
-          ...t,
-          pendingRequests: t.pendingRequests.filter((r) => r.id !== requestId),
-          members: [
-            ...t.members,
-            {
-              id: `mem-${Date.now()}`,
-              name: req.name,
-              email: req.email,
-              role: 'Member',
-              status: 'Online',
-              avatarUrl: req.avatarUrl,
-              joinedAt: formatTodayLabel(),
-            },
-          ],
-        };
-      }),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const team = prev.teams.find((t) => t.id === teamId);
+      const req = team?.pendingRequests.find((r) => r.id === requestId);
+      if (!req) return prev;
+      const actor = prev.profile.displayName.trim() || 'Workspace Owner';
+      return {
+        ...prev,
+        teams: prev.teams.map((t) => {
+          if (t.id !== teamId) return t;
+          return {
+            ...t,
+            pendingRequests: t.pendingRequests.filter((r) => r.id !== requestId),
+            members: [
+              ...t.members,
+              {
+                id: `mem-${now}`,
+                name: req.name,
+                email: req.email,
+                role: 'Member',
+                status: 'Online',
+                avatarUrl: req.avatarUrl,
+                joinedAt: formatTodayLabel(),
+              },
+            ],
+          };
+        }),
+        activities: appendActivity(
+          prev.activities,
+          {
+            icon: 'how_to_reg',
+            iconTone: 'success',
+            category: 'members',
+            teamId,
+            teamName: team?.name,
+            actor,
+            action: 'approved join request for',
+            target: req.name,
+            detail: 'Joined as Member',
+          },
+          `act-${now}`,
+          now
+        ),
+      };
+    });
   };
 
   const declineJoinRequest = (teamId: string, requestId: string) => {
@@ -426,29 +500,78 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         {
           icon: 'folder_open',
           iconTone: 'primary',
+          category: 'projects',
+          teamId: input.teamId,
+          teamName: prev.teams.find((t) => t.id === input.teamId)?.name,
           actor: prev.profile.displayName.trim() || 'You',
           action: 'created project',
           target: newProj.name,
+          detail: `Lead: ${newProj.leadName} · Target: ${newProj.dueDate}`,
         },
-        `act-${now}`
+        `act-${now}`,
+        now
       ),
     }));
   };
 
   const updateProjectProgress = (projectId: string, progress: number) => {
-    setState((prev) => ({
-      ...prev,
-      projects: prev.projects.map((p) =>
-        p.id === projectId ? { ...p, progress: Math.max(0, Math.min(100, progress)) } : p
-      ),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const clamped = Math.max(0, Math.min(100, progress));
+      const targetProj = prev.projects.find((p) => p.id === projectId);
+      const justFinished = Boolean(targetProj && targetProj.progress < 100 && clamped === 100);
+      return {
+        ...prev,
+        projects: prev.projects.map((p) => (p.id === projectId ? { ...p, progress: clamped } : p)),
+        activities:
+          justFinished && targetProj
+            ? appendActivity(
+                prev.activities,
+                {
+                  icon: 'flag',
+                  iconTone: 'success',
+                  category: 'projects',
+                  teamId: targetProj.teamId,
+                  teamName: prev.teams.find((t) => t.id === targetProj.teamId)?.name,
+                  actor: prev.profile.displayName.trim() || 'You',
+                  action: 'completed project',
+                  target: targetProj.name,
+                  detail: 'Reached 100% progress',
+                },
+                `act-${now}`,
+                now
+              )
+            : prev.activities,
+      };
+    });
   };
 
   const deleteProject = (projectId: string) => {
-    setState((prev) => ({
-      ...prev,
-      projects: prev.projects.filter((p) => p.id !== projectId),
-    }));
+    const now = Date.now();
+    setState((prev) => {
+      const targetProj = prev.projects.find((p) => p.id === projectId);
+      return {
+        ...prev,
+        projects: prev.projects.filter((p) => p.id !== projectId),
+        activities: targetProj
+          ? appendActivity(
+              prev.activities,
+              {
+                icon: 'delete',
+                iconTone: 'warning',
+                category: 'projects',
+                teamId: targetProj.teamId,
+                teamName: prev.teams.find((t) => t.id === targetProj.teamId)?.name,
+                actor: prev.profile.displayName.trim() || 'You',
+                action: 'removed project',
+                target: targetProj.name,
+              },
+              `act-${now}`,
+              now
+            )
+          : prev.activities,
+      };
+    });
   };
 
   const createTask = (input: {
@@ -483,16 +606,22 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         {
           icon: 'add_task',
           iconTone: 'primary',
+          category: 'tasks',
+          teamId: input.teamId,
+          teamName: prev.teams.find((t) => t.id === input.teamId)?.name,
           actor: prev.profile.displayName.trim() || 'You',
           action: 'created board task',
           target: newTask.title,
+          detail: `${newTask.priority} priority · Assigned to ${newTask.assigneeName}`,
         },
-        `act-${now}`
+        `act-${now}`,
+        now
       ),
     }));
   };
 
   const moveTaskStatus = (taskId: string, status: TaskStatus) => {
+    const now = Date.now();
     setState((prev) => {
       const targetTask = prev.tasks.find((t) => t.id === taskId);
       const nextTasks = prev.tasks.map((t) =>
@@ -507,11 +636,16 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               {
                 icon: 'task_alt',
                 iconTone: 'success',
+                category: 'tasks',
+                teamId: targetTask.teamId,
+                teamName: prev.teams.find((t) => t.id === targetTask.teamId)?.name,
                 actor: prev.profile.displayName.trim() || 'You',
-                action: 'completed',
+                action: 'completed task',
                 target: targetTask.title,
+                detail: `${targetTask.priority} priority · Task Board`,
               },
-              `act-${Date.now()}`
+              `act-${now}`,
+              now
             )
           : prev.activities;
       return { ...prev, tasks: nextTasks, activities: nextActivities };
@@ -605,11 +739,16 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         {
           icon: 'upload_file',
           iconTone: 'tertiary',
+          category: 'workspace',
+          teamId: input.teamId,
+          teamName: prev.teams.find((t) => t.id === input.teamId)?.name,
           actor: prev.profile.displayName.trim() || 'You',
-          action: 'uploaded',
+          action: 'uploaded file',
           target: file.name,
+          detail: `${file.type} · ${file.size}`,
         },
-        `act-${now}`
+        `act-${now}`,
+        now
       ),
     }));
   };
@@ -676,6 +815,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   };
 
+  const clearActivities = () => {
+    setState((prev) => ({ ...prev, activities: [] }));
+  };
+
   const clearAllData = () => {
     setState(createEmptyWorkspaceState());
   };
@@ -730,6 +873,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         toggleExpenseStatus,
         deleteExpense,
         activities: state.activities,
+        clearActivities,
         notifications: state.notifications,
         unreadNotificationsCount,
         markNotificationRead,

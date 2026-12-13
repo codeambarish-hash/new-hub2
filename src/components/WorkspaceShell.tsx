@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DashboardMenuButton } from './DashboardMenuButton';
 import { Icon, SafeImage } from './SafeMedia';
 import { useWorkspace } from '../context/WorkspaceContext';
 import type { AppRoute } from '../types/teamhub';
@@ -14,6 +15,7 @@ interface WorkspaceShellProps {
 const NAV_ITEMS: { route: AppRoute; label: string; icon: string }[] = [
   { route: 'dashboard', label: 'Overview', icon: 'dashboard' },
   { route: 'todo', label: 'To-Do List', icon: 'checklist' },
+  { route: 'activity', label: 'Activity Log', icon: 'history' },
   { route: 'team-workspace', label: 'My Teams', icon: 'groups' },
   { route: 'projects', label: 'Projects', icon: 'folder_open' },
   { route: 'tasks', label: 'Task Board', icon: 'view_kanban' },
@@ -195,6 +197,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 className="w-9 h-9 rounded-full object-cover border border-slate-200"
               />
             </button>
+
+            <DashboardMenuButton />
 
             {notifPopoverOpen && (
               <div className="absolute right-0 top-12 w-80 glass-modal rounded-xl p-gutter-md z-40">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DashboardMenuButton } from '../components/DashboardMenuButton';
 import { Icon, SafeImage } from '../components/SafeMedia';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { computeTodoStats } from '../utils/workspaceLogic';
@@ -62,6 +63,7 @@ export const WelcomeScreen: React.FC = () => {
               <span>Open Workspace</span>
               <Icon name="arrow_forward" className="text-title-md text-primary" />
             </button>
+            <DashboardMenuButton />
           </nav>
         </div>
       </header>

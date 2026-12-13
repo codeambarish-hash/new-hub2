@@ -1,11 +1,16 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { PriorityBadge, PrioritySelector } from '../components/PriorityBadge';
 import { Icon } from '../components/SafeMedia';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useWorkspace } from '../context/WorkspaceContext';
 import type { TaskPriority, TodoItem } from '../types/teamhub';
-import { computeTodoStats } from '../utils/workspaceLogic';
-
-type TodoFilter = 'all' | 'active' | 'completed';
+import {
+  computeTodoStats,
+  cyclePriority,
+  filterTodos,
+  type TodoPriorityFilter,
+  type TodoStatusFilter,
+} from '../utils/workspaceLogic';
 
 export const TodoListScreen: React.FC = () => {
   const {
@@ -27,7 +32,8 @@ export const TodoListScreen: React.FC = () => {
   const [priority, setPriority] = useState<TaskPriority>('Medium');
   const [dueDate, setDueDate] = useState('');
   const [assigneeName, setAssigneeName] = useState('');
-  const [filter, setFilter] = useState<TodoFilter>('all');
+  const [filter, setFilter] = useState<TodoStatusFilter>('all');
+  const [priorityFilter, setPriorityFilter] = useState<TodoPriorityFilter>('All');
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -36,21 +42,15 @@ export const TodoListScreen: React.FC = () => {
   const [editDueDate, setEditDueDate] = useState('');
   const [editAssignee, setEditAssignee] = useState('');
 
-  const scopedTodos = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return todos.filter((item) => {
-      if (filter === 'active' && item.completed) return false;
-      if (filter === 'completed' && !item.completed) return false;
-      if (q) {
-        return (
-          item.title.toLowerCase().includes(q) ||
-          item.notes.toLowerCase().includes(q) ||
-          item.assigneeName.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [todos, filter, searchQuery]);
+  const scopedTodos = useMemo(
+    () =>
+      filterTodos(todos, {
+        statusFilter: filter,
+        priorityFilter,
+        searchQuery,
+      }),
+    [todos, filter, priorityFilter, searchQuery]
+  );
 
   const stats = useMemo(() => computeTodoStats(todos), [todos]);
 
@@ -197,32 +197,32 @@ export const TodoListScreen: React.FC = () => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-gutter-sm">
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <div className="flex items-center gap-gutter-xs">
+                  <span className="text-label-md font-label text-on-surface-variant whitespace-nowrap">
+                    Priority:
+                  </span>
+                  <PrioritySelector
+                    value={priority}
+                    onChange={setPriority}
+                    ariaLabel="New task priority"
+                  />
+                </div>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional notes..."
                   aria-label="Task notes"
-                  className="sm:col-span-2 rounded-md bg-white/80 border border-outline/80 px-gutter-md py-gutter-xs text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                  className="flex-1 min-w-[180px] rounded-md bg-white/80 border border-outline/80 px-gutter-md py-gutter-xs text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
                 />
-                <select
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  aria-label="Task priority"
-                  className="rounded-md bg-white/80 border border-outline/80 px-gutter-sm py-gutter-xs text-body-sm text-on-surface focus:border-primary focus:outline-none"
-                >
-                  <option value="High">High priority</option>
-                  <option value="Medium">Medium priority</option>
-                  <option value="Low">Low priority</option>
-                </select>
                 <input
                   type="text"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   placeholder="Due date (optional)"
                   aria-label="Task due date"
-                  className="rounded-md bg-white/80 border border-outline/80 px-gutter-sm py-gutter-xs text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                  className="w-full sm:w-44 rounded-md bg-white/80 border border-outline/80 px-gutter-sm py-gutter-xs text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -250,40 +250,70 @@ export const TodoListScreen: React.FC = () => {
           )}
         </section>
 
-        {/* Filter Controls */}
+        {/* Filter Tabs (All / Active / Completed) + Priority Filter */}
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-white/75 border border-outline/80">
+          <div
+            role="tablist"
+            aria-label="Filter to-do tasks by status"
+            className="inline-flex items-center gap-1 p-1 rounded-xl glass-subtle"
+          >
             {(
               [
-                { id: 'all', label: `All (${stats.total})` },
-                { id: 'active', label: `Active (${stats.remaining})` },
-                { id: 'completed', label: `Completed (${stats.completed})` },
+                { id: 'all', label: 'All', count: stats.total },
+                { id: 'active', label: 'Active', count: stats.remaining },
+                { id: 'completed', label: 'Completed', count: stats.completed },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`px-gutter-md py-gutter-xs rounded-md font-label text-label-md whitespace-nowrap transition-colors tabular-nums ${
-                  filter === tab.id
-                    ? 'bg-primary text-on-primary shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const selected = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setFilter(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-lg font-label text-label-md whitespace-nowrap transition-colors tabular-nums ${
+                    selected
+                      ? 'bg-primary text-on-primary shadow-sm'
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-white/60'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-xs font-mono tabular-nums ${
+                      selected ? 'text-white/90' : 'text-on-surface-variant'
+                    }`}
+                  >
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {stats.completed > 0 && (
-            <button
-              type="button"
-              onClick={clearCompletedTodos}
-              className="text-label-md font-label text-on-surface-variant hover:text-danger transition-colors"
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <select
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value as TodoPriorityFilter)}
+              aria-label="Filter by priority level"
+              className="rounded-lg bg-white/80 border border-outline/80 px-gutter-sm py-gutter-xs text-label-md font-label text-on-surface focus:border-primary focus:outline-none"
             >
-              Clear completed
-            </button>
-          )}
+              <option value="All">All priorities</option>
+              <option value="High">High priority</option>
+              <option value="Medium">Medium priority</option>
+              <option value="Low">Low priority</option>
+            </select>
+
+            {stats.completed > 0 && (
+              <button
+                type="button"
+                onClick={clearCompletedTodos}
+                className="text-label-md font-label text-on-surface-variant hover:text-danger transition-colors whitespace-nowrap"
+              >
+                Clear completed
+              </button>
+            )}
+          </div>
         </div>
 
         {/* To-Do Items List */}
@@ -315,12 +345,6 @@ export const TodoListScreen: React.FC = () => {
           ) : (
             scopedTodos.map((item) => {
               const isEditing = editingId === item.id;
-              const priorityColor =
-                item.priority === 'High'
-                  ? 'text-danger'
-                  : item.priority === 'Medium'
-                    ? 'text-warning'
-                    : 'text-on-surface-variant';
 
               return (
                 <article
@@ -342,32 +366,28 @@ export const TodoListScreen: React.FC = () => {
                           className="flex-1 rounded-md bg-white border border-primary/60 px-gutter-md py-gutter-xs text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <PrioritySelector
+                          value={editPriority}
+                          onChange={setEditPriority}
+                          ariaLabel="Edit task priority"
+                          compact
+                        />
                         <input
                           type="text"
                           value={editNotes}
                           onChange={(e) => setEditNotes(e.target.value)}
                           placeholder="Notes..."
                           aria-label="Edit task notes"
-                          className="rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-body-sm text-on-surface"
+                          className="flex-1 min-w-[160px] rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-body-sm text-on-surface"
                         />
-                        <select
-                          value={editPriority}
-                          onChange={(e) => setEditPriority(e.target.value as TaskPriority)}
-                          aria-label="Edit task priority"
-                          className="rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-body-sm text-on-surface"
-                        >
-                          <option value="High">High priority</option>
-                          <option value="Medium">Medium priority</option>
-                          <option value="Low">Low priority</option>
-                        </select>
                         <input
                           type="text"
                           value={editDueDate}
                           onChange={(e) => setEditDueDate(e.target.value)}
                           placeholder="Due date"
                           aria-label="Edit task due date"
-                          className="rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-body-sm text-on-surface"
+                          className="w-full sm:w-40 rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-body-sm text-on-surface"
                         />
                       </div>
                       <div className="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
@@ -410,41 +430,43 @@ export const TodoListScreen: React.FC = () => {
                         </button>
 
                         <div className="min-w-0 flex-1">
-                          <p
-                            className={`font-title text-title-md break-words ${
-                              item.completed ? 'line-through text-on-surface-variant' : 'text-on-surface'
-                            }`}
-                          >
-                            {item.title}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p
+                              className={`font-title text-title-md break-words ${
+                                item.completed ? 'line-through text-on-surface-variant' : 'text-on-surface'
+                              }`}
+                            >
+                              {item.title}
+                            </p>
+                            <PriorityBadge
+                              priority={item.priority}
+                              onClick={() =>
+                                updateTodo(item.id, { priority: cyclePriority(item.priority) })
+                              }
+                              ariaLabel={`Change priority for "${item.title}", currently ${item.priority}`}
+                              title={`Priority: ${item.priority} — click to cycle`}
+                            />
+                          </div>
                           {item.notes && (
                             <p className="text-body-sm text-on-surface-variant mt-gutter-xs">
                               {item.notes}
                             </p>
                           )}
-                          <div className="flex flex-wrap items-center gap-gutter-sm mt-gutter-xs text-body-sm text-on-surface-variant">
-                            <span className={`font-label font-medium ${priorityColor}`}>
-                              {item.priority} priority
-                            </span>
-                            {item.dueDate && (
-                              <>
-                                <span aria-hidden="true">·</span>
+                          {(item.dueDate || item.assigneeName || item.completed) && (
+                            <div className="flex flex-wrap items-center gap-gutter-xs mt-gutter-xs text-body-sm text-on-surface-variant">
+                              {item.dueDate && (
                                 <span className="tabular-nums">Due {item.dueDate}</span>
-                              </>
-                            )}
-                            {item.assigneeName && (
-                              <>
+                              )}
+                              {item.dueDate && item.assigneeName && <span aria-hidden="true">·</span>}
+                              {item.assigneeName && <span>{item.assigneeName}</span>}
+                              {(item.dueDate || item.assigneeName) && item.completed && (
                                 <span aria-hidden="true">·</span>
-                                <span>{item.assigneeName}</span>
-                              </>
-                            )}
-                            {item.completed && (
-                              <>
-                                <span aria-hidden="true">·</span>
+                              )}
+                              {item.completed && (
                                 <span className="text-success font-label">Completed</span>
-                              </>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 

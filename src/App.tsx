@@ -1,5 +1,6 @@
 import React from 'react';
 import { WorkspaceProvider, useWorkspace } from './context/WorkspaceContext';
+import { ActivityTimelineScreen } from './screens/ActivityTimelineScreen';
 import { CreateTeamScreen } from './screens/CreateTeamScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { JoinTeamScreen } from './screens/JoinTeamScreen';
@@ -29,6 +30,8 @@ const RouteView: React.FC = () => {
       return <DashboardScreen />;
     case 'todo':
       return <TodoListScreen />;
+    case 'activity':
+      return <ActivityTimelineScreen />;
     case 'team-workspace':
       return <TeamWorkspaceScreen initialMode="overview" />;
     case 'projects':

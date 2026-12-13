@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { ExportBackupModal } from '../components/ExportBackupModal';
+import { PriorityBadge } from '../components/PriorityBadge';
 import { Icon, SafeImage } from '../components/SafeMedia';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useWorkspace } from '../context/WorkspaceContext';
@@ -25,6 +27,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
   } = useWorkspace();
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [projName, setProjName] = useState('');
   const [projLead, setProjLead] = useState('');
   const [projDue, setProjDue] = useState('');
@@ -79,6 +82,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
   const subNavItems: { label: string; route: AppRoute }[] = [
     { label: 'Overview', route: 'team-workspace' },
     { label: 'To-Do List', route: 'todo' },
+    { label: 'Activity', route: 'activity' },
     { label: 'Members', route: 'members' },
     { label: 'Projects', route: 'projects' },
     { label: 'Task Board', route: 'tasks' },
@@ -182,6 +186,14 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
             >
               <Icon name="person_add" className="text-title-md" />
               <span>Add Member</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-white border border-primary/40 text-primary font-label text-label-md hover:bg-primary/5 whitespace-nowrap"
+            >
+              <Icon name="download" className="text-title-md" />
+              <span>Export</span>
             </button>
             <button
               type="button"
@@ -354,7 +366,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
                           {td.title}
                         </span>
                       </div>
-                      <span className="text-label-sm text-on-surface-variant shrink-0">{td.priority}</span>
+                      <PriorityBadge priority={td.priority} compact />
                     </div>
                   ))}
                 </div>
@@ -501,6 +513,12 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
           </div>
         </div>
       )}
+
+      <ExportBackupModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        initialScope="activeTeam"
+      />
     </WorkspaceShell>
   );
 };

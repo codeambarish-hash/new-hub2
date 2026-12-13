@@ -1,4 +1,5 @@
 import type {
+  ActivityCategory,
   ActivityItem,
   LocalProfile,
   MemberRole,
@@ -50,12 +51,102 @@ export function formatTodayLabel(date = new Date()): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+export function formatActivityTime(timestamp?: number, fallback = 'Just now'): string {
+  if (!timestamp) return fallback;
+  const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+  if (diffSec < 60) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+export function formatClockStamp(timestamp?: number): string {
+  if (!timestamp) return '';
+  return new Date(timestamp).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 export function appendActivity(
   activities: ActivityItem[],
   item: Omit<ActivityItem, 'id' | 'timeAgo'>,
-  nowId: string
+  nowId: string,
+  timestamp = Date.now()
 ): ActivityItem[] {
-  return [{ ...item, id: nowId, timeAgo: 'Just now' }, ...activities.slice(0, 14)];
+  return [
+    {
+      ...item,
+      id: nowId,
+      timeAgo: 'Just now',
+      timestamp: item.timestamp ?? timestamp,
+    },
+    ...activities.slice(0, 99),
+  ];
+}
+
+export type ActivityFilter = 'all' | ActivityCategory;
+
+export function getActivityCategory(item: ActivityItem): ActivityCategory {
+  if (item.category) return item.category;
+  const text = `${item.action} ${item.icon}`.toLowerCase();
+  if (text.includes('project')) return 'projects';
+  if (text.includes('member') || text.includes('role') || text.includes('join')) return 'members';
+  if (text.includes('task') || text.includes('completed') || text.includes('check')) return 'tasks';
+  return 'workspace';
+}
+
+export function filterActivities(
+  activities: ActivityItem[],
+  options: {
+    category?: ActivityFilter;
+    teamId?: string;
+    searchQuery?: string;
+  }
+): ActivityItem[] {
+  const category = options.category ?? 'all';
+  const teamId = options.teamId ?? 'all';
+  const q = (options.searchQuery ?? '').trim().toLowerCase();
+
+  return activities.filter((item) => {
+    if (category !== 'all' && getActivityCategory(item) !== category) return false;
+    if (teamId !== 'all' && item.teamId !== teamId) return false;
+    if (q) {
+      return (
+        item.actor.toLowerCase().includes(q) ||
+        item.action.toLowerCase().includes(q) ||
+        item.target.toLowerCase().includes(q) ||
+        (item.detail || '').toLowerCase().includes(q) ||
+        (item.teamName || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+}
+
+export function computeActivitySummary(activities: ActivityItem[]) {
+  let tasks = 0;
+  let projects = 0;
+  let members = 0;
+  let completions = 0;
+
+  for (const item of activities) {
+    const cat = getActivityCategory(item);
+    if (cat === 'tasks') tasks += 1;
+    if (cat === 'projects') projects += 1;
+    if (cat === 'members') members += 1;
+    if (item.action.toLowerCase().includes('completed')) completions += 1;
+  }
+
+  return {
+    total: activities.length,
+    tasks,
+    projects,
+    members,
+    completions,
+  };
 }
 
 export interface CreateTeamPayload {
@@ -150,11 +241,16 @@ export function createTeamInState(
         {
           icon: 'groups',
           iconTone: 'primary',
+          category: 'members',
+          teamId: newTeam.id,
+          teamName: newTeam.name,
           actor: ownerName,
           action: 'created team',
           target: newTeam.name,
+          detail: `${newTeam.members.length} initial member${newTeam.members.length === 1 ? '' : 's'} · ${newTeam.category}`,
         },
-        `act-${now}`
+        `act-${now}`,
+        now
       ),
     },
   };
@@ -219,11 +315,16 @@ export function addTodoInState(
         {
           icon: 'edit_note',
           iconTone: 'primary',
+          category: 'tasks',
+          teamId: todo.teamId,
+          teamName: state.teams.find((t) => t.id === todo.teamId)?.name,
           actor,
-          action: 'wrote task',
+          action: 'added task',
           target: todo.title,
+          detail: `${todo.priority} priority${todo.dueDate ? ` · Due ${todo.dueDate}` : ''}`,
         },
-        `act-${now}`
+        `act-${now}`,
+        now
       ),
     },
   };
@@ -274,19 +375,34 @@ export function toggleTodoInState(
           }
         : item
     ),
-    activities: nextCompleted
-      ? appendActivity(
-          state.activities,
-          {
+    activities: appendActivity(
+      state.activities,
+      nextCompleted
+        ? {
             icon: 'check_circle',
             iconTone: 'success',
+            category: 'tasks',
+            teamId: target.teamId,
+            teamName: state.teams.find((t) => t.id === target.teamId)?.name,
             actor,
-            action: 'completed',
+            action: 'completed task',
             target: target.title,
+            detail: `${target.priority} priority · Marked complete`,
+          }
+        : {
+            icon: 'replay',
+            iconTone: 'warning',
+            category: 'tasks',
+            teamId: target.teamId,
+            teamName: state.teams.find((t) => t.id === target.teamId)?.name,
+            actor,
+            action: 'reopened task',
+            target: target.title,
+            detail: `${target.priority} priority · Returned to Active`,
           },
-          `act-${now}`
-        )
-      : state.activities,
+      `act-${now}`,
+      now
+    ),
   };
 }
 
@@ -303,6 +419,43 @@ export function computeTodoStats(todos: TodoItem[]) {
   const remaining = total - completed;
   const completionPct = total > 0 ? Math.round((completed / total) * 100) : 0;
   return { total, completed, remaining, completionPct };
+}
+
+export type TodoStatusFilter = 'all' | 'active' | 'completed';
+export type TodoPriorityFilter = 'All' | TaskPriority;
+
+export function cyclePriority(current: TaskPriority): TaskPriority {
+  if (current === 'High') return 'Medium';
+  if (current === 'Medium') return 'Low';
+  return 'High';
+}
+
+export function filterTodos(
+  todos: TodoItem[],
+  options: {
+    statusFilter?: TodoStatusFilter;
+    priorityFilter?: TodoPriorityFilter;
+    searchQuery?: string;
+  }
+): TodoItem[] {
+  const statusFilter = options.statusFilter ?? 'all';
+  const priorityFilter = options.priorityFilter ?? 'All';
+  const q = (options.searchQuery ?? '').trim().toLowerCase();
+
+  return todos.filter((item) => {
+    if (statusFilter === 'active' && item.completed) return false;
+    if (statusFilter === 'completed' && !item.completed) return false;
+    if (priorityFilter !== 'All' && item.priority !== priorityFilter) return false;
+    if (q) {
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.notes.toLowerCase().includes(q) ||
+        item.assigneeName.toLowerCase().includes(q) ||
+        item.priority.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 }
 
 export function addMemberToTeam(
@@ -350,11 +503,16 @@ export function addMemberToTeam(
       {
         icon: 'person_add',
         iconTone: 'primary',
+        category: 'members',
+        teamId,
+        teamName: state.teams.find((t) => t.id === teamId)?.name,
         actor,
         action: 'added member',
         target: derivedName,
+        detail: `Assigned role: ${input.role}`,
       },
-      `act-${now}`
+      `act-${now}`,
+      now
     ),
   };
 }
