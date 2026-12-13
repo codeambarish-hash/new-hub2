@@ -48,7 +48,8 @@ export const PriorityBadge: React.FC<PriorityBadgeProps> = ({
   ariaLabel,
   compact = false,
 }) => {
-  const style = BADGE_STYLES[priority];
+  const safePriority: TaskPriority = priority in BADGE_STYLES ? priority : 'Medium';
+  const style = BADGE_STYLES[safePriority];
   const baseClass = `inline-flex items-center gap-1 rounded-md border font-label font-semibold whitespace-nowrap shrink-0 backdrop-blur-xs transition-all ${
     compact ? 'px-2 py-0.5 text-[11px] leading-4' : 'px-2.5 py-0.5 text-xs leading-5'
   } ${style.container}`;
@@ -58,20 +59,20 @@ export const PriorityBadge: React.FC<PriorityBadgeProps> = ({
       <button
         type="button"
         onClick={onClick}
-        title={title || `Priority: ${priority} (click to change)`}
-        aria-label={ariaLabel || `Change priority, currently ${priority}`}
+        title={title || `Priority: ${safePriority} (click to change)`}
+        aria-label={ariaLabel || `Change priority, currently ${safePriority}`}
         className={`${baseClass} hover:ring-2 hover:ring-primary/20 cursor-pointer`}
       >
         <Icon name={style.icon} className={compact ? 'text-[13px]' : 'text-[15px]'} />
-        <span>{priority}</span>
+        <span>{safePriority}</span>
       </button>
     );
   }
 
   return (
-    <span className={baseClass} title={title || `${priority} priority`}>
+    <span className={baseClass} title={title || `${safePriority} priority`}>
       <Icon name={style.icon} className={compact ? 'text-[13px]' : 'text-[15px]'} />
-      <span>{priority}</span>
+      <span>{safePriority}</span>
     </span>
   );
 };

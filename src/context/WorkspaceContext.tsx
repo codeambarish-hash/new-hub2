@@ -33,24 +33,52 @@ import {
 
 const STORAGE_KEY = 'teamhub_workspace_v2';
 
+function normalizePriority(value: unknown): TaskPriority {
+  return value === 'High' || value === 'Medium' || value === 'Low' ? value : 'Medium';
+}
+
 function loadInitialState(): WorkspaceState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<WorkspaceState>;
       const empty = createEmptyWorkspaceState();
-      const teams = Array.isArray(parsed.teams) ? parsed.teams : [];
+      const teams: Team[] = Array.isArray(parsed.teams)
+        ? parsed.teams.map((t) => ({
+            ...t,
+            members: Array.isArray(t.members) ? t.members : [],
+            pendingRequests: Array.isArray(t.pendingRequests) ? t.pendingRequests : [],
+          }))
+        : [];
       const activeTeamId =
         parsed.activeTeamId && teams.some((t) => t.id === parsed.activeTeamId)
           ? parsed.activeTeamId
           : (teams[0]?.id ?? null);
+      const tasks: TaskItem[] = Array.isArray(parsed.tasks)
+        ? parsed.tasks.map((task) => ({
+            ...task,
+            priority: normalizePriority(task.priority),
+            comments: Array.isArray(task.comments) ? task.comments : [],
+          }))
+        : [];
+      const todos: TodoItem[] = Array.isArray(parsed.todos)
+        ? parsed.todos.map((todo) => ({
+            ...todo,
+            notes: typeof todo.notes === 'string' ? todo.notes : '',
+            completed: Boolean(todo.completed),
+            priority: normalizePriority(todo.priority),
+            dueDate: typeof todo.dueDate === 'string' ? todo.dueDate : '',
+            assigneeName: typeof todo.assigneeName === 'string' ? todo.assigneeName : '',
+            createdAt: typeof todo.createdAt === 'string' ? todo.createdAt : '',
+          }))
+        : [];
       return {
         profile: parsed.profile ? { ...empty.profile, ...parsed.profile } : empty.profile,
         teams,
         activeTeamId,
         projects: Array.isArray(parsed.projects) ? parsed.projects : [],
-        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-        todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+        tasks,
+        todos,
         files: Array.isArray(parsed.files) ? parsed.files : [],
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
         activities: Array.isArray(parsed.activities) ? parsed.activities : [],

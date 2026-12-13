@@ -53,10 +53,68 @@ const RouteView: React.FC = () => {
   }
 };
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-6 bg-surface text-on-surface">
+          <div className="glass-panel rounded-2xl p-8 max-w-md w-full text-center flex flex-col items-center gap-4">
+            <h1 className="font-headline text-headline-md text-on-surface">
+              Something went wrong
+            </h1>
+            <p className="text-body-md text-on-surface-variant">
+              Reload the page to recover, or reset saved local workspace data if the issue persists.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2.5 rounded-xl bg-primary text-on-primary font-label text-label-md hover:bg-primary/90"
+              >
+                Reload Page
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem('teamhub_workspace_v2');
+                    localStorage.removeItem('teamhub_menu_locked');
+                  } catch {
+                    // ignore storage errors
+                  }
+                  window.location.reload();
+                }}
+                className="px-4 py-2.5 rounded-xl bg-white border border-outline text-on-surface font-label text-label-md hover:border-primary/50"
+              >
+                Reset Local Data
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <WorkspaceProvider>
-      <RouteView />
-    </WorkspaceProvider>
+    <AppErrorBoundary>
+      <WorkspaceProvider>
+        <RouteView />
+      </WorkspaceProvider>
+    </AppErrorBoundary>
   );
 }
