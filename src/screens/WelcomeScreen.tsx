@@ -5,7 +5,7 @@ import { useWorkspace } from '../context/WorkspaceContext';
 import { computeTodoStats } from '../utils/workspaceLogic';
 
 export const WelcomeScreen: React.FC = () => {
-  const { profile, updateProfile, navigate, teams, todos } = useWorkspace();
+  const { profile, updateProfile, navigate, teams, todos, theme, toggleTheme } = useWorkspace();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [username, setUsername] = useState(profile.username);
@@ -49,6 +49,15 @@ export const WelcomeScreen: React.FC = () => {
           <nav aria-label="Primary actions" className="flex items-center gap-gutter-sm shrink-0">
             <button
               type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="w-9 h-9 rounded-md bg-white/85 border border-slate-200 flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/50 shrink-0 transition-colors"
+            >
+              <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} className="text-title-md" />
+            </button>
+            <button
+              type="button"
               onClick={openModal}
               className="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-white/85 border border-slate-200 text-on-surface font-label text-label-md hover:border-primary/50 transition-colors whitespace-nowrap shrink-0"
             >
@@ -74,18 +83,18 @@ export const WelcomeScreen: React.FC = () => {
           {/* Left Copy & Primary Actions */}
           <div className="lg:col-span-6 flex flex-col gap-gutter-lg">
             <p className="text-label-md font-label text-primary flex items-center gap-gutter-xs">
-              <span>Clean local workspace</span>
+              <span>Global Shared Team Vault</span>
               <span aria-hidden="true">·</span>
-              <span className="text-on-surface-variant">Build and manage everything yourself</span>
+              <span className="text-on-surface-variant">Cross-device sync with 6-digit codes</span>
             </p>
 
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-              Organize your team. Track every task.
+              Organize your team. Sync across every device.
             </h1>
 
             <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
-              Start with a clean slate—create your own teams, add members manually, manage projects, and write
-              and tick off daily to-do items in one airy frosted-glass workspace.
+              Create a shared team vault with a 6-digit code and QR invite, approve teammates from any browser,
+              encrypt sensitive updates with Web Crypto, and track tasks and timelines together.
             </p>
 
             {/* Primary Onboarding Actions */}
@@ -101,11 +110,11 @@ export const WelcomeScreen: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => navigate('todo')}
+                onClick={() => navigate('join-team')}
                 className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-white/85 backdrop-blur-md border border-slate-200 text-on-surface font-label text-label-lg hover:border-primary/50 transition-colors whitespace-nowrap shrink-0"
               >
-                <Icon name="checklist" className="text-title-lg text-primary" />
-                <span>Open To-Do List</span>
+                <Icon name="qr_code_scanner" className="text-title-lg text-primary" />
+                <span>Join Team</span>
               </button>
             </div>
 

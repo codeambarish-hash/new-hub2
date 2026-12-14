@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExportBackupModal } from '../components/ExportBackupModal';
 import { PriorityBadge } from '../components/PriorityBadge';
+import { QrCodeCanvas } from '../components/QrCodeCanvas';
 import { Icon, SafeImage } from '../components/SafeMedia';
 import { WorkspaceShell } from '../components/WorkspaceShell';
 import { useWorkspace } from '../context/WorkspaceContext';
@@ -16,6 +17,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
     activeTeam,
     setActiveTeamId,
     deleteTeam,
+    manageInvitations,
     projects,
     createProject,
     updateProjectProgress,
@@ -28,6 +30,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
 
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const [projName, setProjName] = useState('');
   const [projLead, setProjLead] = useState('');
   const [projDue, setProjDue] = useState('');
@@ -45,8 +48,7 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
               {initialMode === 'projects' ? 'Create a team to manage projects' : 'No teams yet'}
             </h1>
             <p className="text-body-md text-on-surface-variant max-w-md">
-              Start by creating your own team manually. You can add members, track projects, share files, and manage
-              team expenses all in one workspace.
+              Create a shared team vault or join an existing team with a 6-digit joining code from any device.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
               <button
@@ -59,11 +61,11 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
               </button>
               <button
                 type="button"
-                onClick={() => navigate('todo')}
+                onClick={() => navigate('join-team')}
                 className="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md bg-white border border-outline text-on-surface font-label text-label-lg hover:border-primary/50"
               >
-                <Icon name="checklist" className="text-title-md text-primary" />
-                <span>Open To-Do List</span>
+                <Icon name="qr_code_scanner" className="text-title-md text-primary" />
+                <span>Join by Code</span>
               </button>
             </div>
           </div>
@@ -78,6 +80,11 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
     .filter((p) => !q || p.name.toLowerCase().includes(q) || p.leadName.toLowerCase().includes(q));
 
   const teamTodos = todos.filter((t) => t.teamId === activeTeam.id).slice(0, 4);
+  const inviteUrl = `${window.location.origin}/?join=${activeTeam.inviteCode}#/join-team`;
+  const canManageInvites =
+    activeTeam.myRole === 'Team Owner' ||
+    activeTeam.myRole === 'Team Leader' ||
+    activeTeam.myRole === 'Team Admin';
 
   const subNavItems: { label: string; route: AppRoute }[] = [
     { label: 'Overview', route: 'team-workspace' },
@@ -86,6 +93,8 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
     { label: 'Members', route: 'members' },
     { label: 'Projects', route: 'projects' },
     { label: 'Task Board', route: 'tasks' },
+    { label: 'Chat', route: 'chat' },
+    { label: 'Meetings', route: 'meetings' },
     { label: 'Files', route: 'files' },
     { label: 'Expenses', route: 'expenses' },
   ];
@@ -374,8 +383,46 @@ export const TeamWorkspaceScreen: React.FC<TeamWorkspaceScreenProps> = ({ initia
             </section>
           </div>
 
-          {/* Right 4 Cols: Team Progress & Members */}
+          {/* Right 4 Cols: Invite QR, Team Progress & Members */}
           <div className="lg:col-span-4 flex flex-col gap-gutter-lg">
+            {/* Global Invite & QR Sharing Card */}
+            <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-title text-title-lg text-on-surface">Invite Teammates</h2>
+                <span className="font-mono text-title-md text-primary tabular-nums">{activeTeam.inviteCode}</span>
+              </div>
+              <div className="flex items-center gap-gutter-md">
+                <QrCodeCanvas value={inviteUrl} size={96} label={`Join ${activeTeam.name} QR code`} />
+                <div className="min-w-0 flex-1 flex flex-col gap-2">
+                  <p className="text-body-sm text-on-surface-variant">
+                    Share code <strong className="font-mono text-on-surface">{activeTeam.inviteCode}</strong> or let teammates scan this QR code from any device.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(inviteUrl).catch(() => {});
+                        setCopiedInvite(true);
+                        setTimeout(() => setCopiedInvite(false), 1800);
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-white border border-outline text-on-surface font-label text-xs hover:border-primary/50"
+                    >
+                      {copiedInvite ? 'Link Copied' : 'Copy Invite Link'}
+                    </button>
+                    {canManageInvites && (
+                      <button
+                        type="button"
+                        onClick={() => void manageInvitations(activeTeam.id, { action: 'rotate', expiresInHours: 168 })}
+                        className="px-3 py-1.5 rounded-md bg-primary-container text-primary font-label text-xs hover:opacity-90"
+                      >
+                        Rotate Code
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+
             <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
               <h2 className="font-title text-title-lg text-on-surface">Team Progress</h2>
               <div className="flex items-baseline justify-between">

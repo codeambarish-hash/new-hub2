@@ -146,10 +146,14 @@ export const MemberManagementScreen: React.FC = () => {
         >
           {filteredMembers.map((member) => {
             const isOwner = member.role === 'Team Owner';
+            const canManage =
+              activeTeam.myRole === 'Team Owner' ||
+              activeTeam.myRole === 'Team Leader' ||
+              activeTeam.myRole === 'Team Admin';
             const roleTextColor =
               member.role === 'Team Owner'
                 ? 'text-primary'
-                : member.role === 'Team Admin'
+                : member.role === 'Team Leader' || member.role === 'Team Admin'
                   ? 'text-secondary'
                   : member.role === 'Team Lead'
                     ? 'text-tertiary'
@@ -178,9 +182,9 @@ export const MemberManagementScreen: React.FC = () => {
                   <span className={`font-label text-label-sm shrink-0 ${roleTextColor}`}>{member.role}</span>
                 </div>
 
-                {isOwner ? (
+                {isOwner || !canManage ? (
                   <div className="flex items-center justify-between text-body-sm text-on-surface-variant pt-gutter-sm border-t border-slate-200/80">
-                    <span>Added {member.joinedAt}</span>
+                    <span>Joined {member.joinedAt}</span>
                     <span className="text-success font-label">{member.status}</span>
                   </div>
                 ) : (
@@ -189,17 +193,18 @@ export const MemberManagementScreen: React.FC = () => {
                       aria-label={`Change role for ${member.name}`}
                       value={member.role}
                       onChange={(e) =>
-                        updateMemberRole(activeTeam.id, member.id, e.target.value as MemberRole)
+                        void updateMemberRole(activeTeam.id, member.id, e.target.value as MemberRole)
                       }
                       className="rounded-md bg-white border border-outline px-gutter-sm py-gutter-xs text-label-md text-on-surface focus:border-primary focus:outline-none"
                     >
+                      <option value="Team Leader">Team Leader</option>
                       <option value="Team Admin">Team Admin</option>
                       <option value="Team Lead">Team Lead</option>
                       <option value="Member">Member</option>
                     </select>
                     <button
                       type="button"
-                      onClick={() => removeMember(activeTeam.id, member.id)}
+                      onClick={() => void removeMember(activeTeam.id, member.id)}
                       aria-label={`Remove ${member.name}`}
                       className="text-danger hover:underline font-label text-label-md"
                     >
@@ -214,39 +219,35 @@ export const MemberManagementScreen: React.FC = () => {
 
         {/* Role Permissions Matrix */}
         <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-lg text-on-surface">Role Permissions</h2>
+          <h2 className="font-title text-title-lg text-on-surface">Server-Enforced Role Permissions</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 text-label-md font-label text-on-surface-variant">
                   <th className="py-gutter-sm pr-gutter-md">Capability</th>
                   <th className="py-gutter-sm px-gutter-md">Team Owner</th>
-                  <th className="py-gutter-sm px-gutter-md">Team Admin</th>
-                  <th className="py-gutter-sm px-gutter-md">Team Lead</th>
+                  <th className="py-gutter-sm px-gutter-md">Team Leader</th>
                   <th className="py-gutter-sm pl-gutter-md">Member</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 text-body-md text-on-surface">
                 <tr>
-                  <td className="py-gutter-sm pr-gutter-md">Manage settings &amp; delete team</td>
+                  <td className="py-gutter-sm pr-gutter-md">Delete team &amp; rotate vault key</td>
                   <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
-                  <td className="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
-                  <td className="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
+                  <td className="py-gutter-sm px-gutter-md text-on-surface-variant">Key rotation only</td>
                   <td className="py-gutter-sm pl-gutter-md text-on-surface-variant">—</td>
                 </tr>
                 <tr>
-                  <td className="py-gutter-sm pr-gutter-md">Add &amp; remove members</td>
+                  <td className="py-gutter-sm pr-gutter-md">Approve requests, manage members &amp; invites</td>
                   <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
                   <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
-                  <td className="py-gutter-sm px-gutter-md text-on-surface-variant">—</td>
                   <td className="py-gutter-sm pl-gutter-md text-on-surface-variant">—</td>
                 </tr>
                 <tr>
-                  <td className="py-gutter-sm pr-gutter-md">Create projects &amp; assign tasks</td>
+                  <td className="py-gutter-sm pr-gutter-md">Collaborate on tasks, to-dos, chat &amp; files</td>
                   <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
                   <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
-                  <td className="py-gutter-sm px-gutter-md text-success font-medium">Allowed</td>
-                  <td className="py-gutter-sm pl-gutter-md text-on-surface-variant">Self only</td>
+                  <td className="py-gutter-sm pl-gutter-md text-success font-medium">Allowed</td>
                 </tr>
               </tbody>
             </table>

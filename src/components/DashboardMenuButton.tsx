@@ -18,13 +18,15 @@ const QUICK_NAV_ITEMS: { route: AppRoute; label: string; icon: string; subtitle:
   { route: 'dashboard', label: 'Dashboard Overview', icon: 'dashboard', subtitle: 'Stats, teams & quick to-dos' },
   { route: 'todo', label: 'To-Do List', icon: 'checklist', subtitle: 'Write, prioritize & tick tasks' },
   { route: 'activity', label: 'Activity Timeline', icon: 'history', subtitle: 'Completions, projects & members' },
-  { route: 'team-workspace', label: 'My Teams', icon: 'groups', subtitle: 'Workspaces & invites' },
+  { route: 'team-workspace', label: 'My Teams', icon: 'groups', subtitle: 'Workspaces, QR & invites' },
   { route: 'projects', label: 'Projects', icon: 'folder_open', subtitle: 'Milestones & progress' },
   { route: 'tasks', label: 'Task Board', icon: 'view_kanban', subtitle: 'Kanban, list & schedule' },
-  { route: 'members', label: 'Members', icon: 'manage_accounts', subtitle: 'Roles & join requests' },
+  { route: 'members', label: 'Members', icon: 'manage_accounts', subtitle: 'Roles & join approvals' },
+  { route: 'chat', label: 'Team Chat', icon: 'chat', subtitle: 'Shared messages & vault encryption' },
+  { route: 'meetings', label: 'Meetings', icon: 'event', subtitle: 'Shared schedules & agendas' },
   { route: 'files', label: 'Shared Files', icon: 'description', subtitle: 'Documents & assets' },
   { route: 'expenses', label: 'Expenses', icon: 'payments', subtitle: 'Costs & splits' },
-  { route: 'settings', label: 'Settings', icon: 'settings', subtitle: 'Profile, export & preferences' },
+  { route: 'settings', label: 'Settings', icon: 'settings', subtitle: 'Vault security, backups & theme' },
 ];
 
 export const DashboardMenuButton: React.FC = () => {

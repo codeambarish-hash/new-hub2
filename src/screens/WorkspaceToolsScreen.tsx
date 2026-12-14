@@ -419,8 +419,18 @@ export const SettingsScreen: React.FC = () => {
     projects,
     tasks,
     todos,
+    theme,
+    setTheme,
+    storageProvider,
     updateTeamSettings,
     rotateInviteCode,
+    isVaultUnlocked,
+    unlockTeamVault,
+    lockTeamVault,
+    rotateTeamVaultKey,
+    createServerBackup,
+    listServerBackups,
+    revokeDeviceSession,
     clearAllData,
     navigate,
   } = useWorkspace();
@@ -431,11 +441,32 @@ export const SettingsScreen: React.FC = () => {
   const [teamName, setTeamName] = useState(activeTeam?.name || '');
   const [teamDesc, setTeamDesc] = useState(activeTeam?.description || '');
   const [maxMembers, setMaxMembers] = useState(activeTeam?.maxMembers || 15);
+  const [requireApproval, setRequireApproval] = useState(activeTeam?.requireApproval ?? true);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
+
+  // Vault Encryption Controls
+  const [unlockPassphrase, setUnlockPassphrase] = useState('');
+  const [rotatePassphrase, setRotatePassphrase] = useState('');
+  const [serverBackups, setServerBackups] = useState<string[]>([]);
+  const [loadingBackup, setLoadingBackup] = useState(false);
 
   const totalMembersCount = teams.reduce((sum, t) => sum + t.members.length, 0);
   const totalTasksCount = tasks.length + todos.length;
+  const vaultUnlocked = activeTeam ? isVaultUnlocked(activeTeam.id) : false;
+  const canAdmin = Boolean(
+    activeTeam &&
+      (activeTeam.myRole === 'Team Owner' ||
+        activeTeam.myRole === 'Team Leader' ||
+        activeTeam.myRole === 'Team Admin')
+  );
+
+  const showNotice = (msg: string) => {
+    setErrorBanner(null);
+    setSavedBanner(msg);
+    setTimeout(() => setSavedBanner(null), 3500);
+  };
 
   const handleQuickExport = (format: 'json' | 'csv') => {
     const payload = buildBackupData(
@@ -448,8 +479,7 @@ export const SettingsScreen: React.FC = () => {
     } else {
       triggerTextDownload(filename, serializeBackupCsv(payload, 'all'), 'text/csv;charset=utf-8');
     }
-    setSavedBanner(`Downloaded ${filename} (${payload.counts.totalRecords} records).`);
-    setTimeout(() => setSavedBanner(null), 3000);
+    showNotice(`Downloaded ${filename} (${payload.counts.totalRecords} records).`);
   };
 
   useEffect(() => {
@@ -462,32 +492,115 @@ export const SettingsScreen: React.FC = () => {
     setTeamName(activeTeam?.name || '');
     setTeamDesc(activeTeam?.description || '');
     setMaxMembers(activeTeam?.maxMembers || 15);
-  }, [activeTeam?.id, activeTeam?.name, activeTeam?.description, activeTeam?.maxMembers]);
+    setRequireApproval(activeTeam?.requireApproval ?? true);
+    if (activeTeam) {
+      void listServerBackups(activeTeam.id)
+        .then(setServerBackups)
+        .catch(() => setServerBackups([]));
+    } else {
+      setServerBackups([]);
+    }
+  }, [
+    activeTeam?.id,
+    activeTeam?.name,
+    activeTeam?.description,
+    activeTeam?.maxMembers,
+    activeTeam?.requireApproval,
+    listServerBackups,
+  ]);
 
-  const handleSaveAll = (e: React.FormEvent) => {
+  const handleSaveAll = async (e: React.FormEvent) => {
     e.preventDefault();
     updateProfile({ displayName, username, email });
-    if (activeTeam && teamName.trim()) {
-      updateTeamSettings(activeTeam.id, {
+    if (activeTeam && canAdmin && teamName.trim()) {
+      await updateTeamSettings(activeTeam.id, {
         name: teamName.trim(),
         description: teamDesc.trim(),
         maxMembers,
+        requireApproval,
       });
     }
-    setSavedBanner('Saved your local profile and workspace settings.');
-    setTimeout(() => setSavedBanner(null), 2500);
+    showNotice('Saved workspace and profile settings.');
+  };
+
+  const handleUnlockVault = async () => {
+    if (!activeTeam || !unlockPassphrase.trim()) return;
+    try {
+      await unlockTeamVault(activeTeam.id, unlockPassphrase);
+      setUnlockPassphrase('');
+      showNotice('Team Vault unlocked in memory with Web Crypto AES-256-GCM.');
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : 'Incorrect vault passphrase.');
+    }
+  };
+
+  const handleRotateVaultKey = async () => {
+    if (!activeTeam || rotatePassphrase.trim().length < 6) {
+      setErrorBanner('Enter a new passphrase with at least 6 characters.');
+      return;
+    }
+    try {
+      const nextVersion = await rotateTeamVaultKey(activeTeam.id, rotatePassphrase);
+      setRotatePassphrase('');
+      showNotice(`Rotated AES-256-GCM Team Vault key to version v${nextVersion}.`);
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : 'Unable to rotate vault key.');
+    }
+  };
+
+  const handleCreateServerBackup = async () => {
+    if (!activeTeam) return;
+    setLoadingBackup(true);
+    try {
+      const res = await createServerBackup(activeTeam.id);
+      const list = await listServerBackups(activeTeam.id);
+      setServerBackups(list);
+      showNotice(`Created shared storage backup snapshot (${res.backupId}).`);
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : 'Failed to create server backup.');
+    } finally {
+      setLoadingBackup(false);
+    }
   };
 
   return (
     <WorkspaceShell searchPlaceholder="Search settings...">
       <main className="flex-1 p-5 sm:p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
-        <div>
-          <h1 className="font-headline text-headline-lg text-on-surface">
-            Workspace &amp; Profile Settings
-          </h1>
-          <p className="text-body-md text-on-surface-variant mt-0.5">
-            All teams, tasks, and preferences are stored locally in your browser.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 className="font-headline text-headline-lg text-on-surface">
+              Workspace, Security &amp; Vault Settings
+            </h1>
+            <p className="text-body-md text-on-surface-variant mt-0.5">
+              Shared storage backend:{' '}
+              <strong className="text-on-surface">
+                {storageProvider === 'vercel-blob' ? 'Vercel Blob (Connected)' : 'Shared Local Server Vault (Vercel Blob ready)'}
+              </strong>
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl glass-subtle self-start">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`px-3 py-1.5 rounded-lg font-label text-xs inline-flex items-center gap-1.5 ${
+                theme === 'light' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+              }`}
+            >
+              <Icon name="light_mode" className="text-[15px]" />
+              <span>Light</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`px-3 py-1.5 rounded-lg font-label text-xs inline-flex items-center gap-1.5 ${
+                theme === 'dark' ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
+              }`}
+            >
+              <Icon name="dark_mode" className="text-[15px]" />
+              <span>Dark</span>
+            </button>
+          </div>
         </div>
 
         {savedBanner && (
@@ -495,10 +608,15 @@ export const SettingsScreen: React.FC = () => {
             {savedBanner}
           </div>
         )}
+        {errorBanner && (
+          <div className="rounded-xl bg-danger/10 border border-danger/30 px-4 py-2.5 text-body-sm text-danger font-medium">
+            {errorBanner}
+          </div>
+        )}
 
-        <form onSubmit={handleSaveAll} className="flex flex-col gap-6">
+        <form onSubmit={(e) => void handleSaveAll(e)} className="flex flex-col gap-6">
           <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
-            <h2 className="font-title text-title-lg text-on-surface">Your Profile</h2>
+            <h2 className="font-title text-title-lg text-on-surface">Your Profile Preference</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="font-label text-label-md text-on-surface">Display Name</span>
@@ -534,65 +652,169 @@ export const SettingsScreen: React.FC = () => {
           </section>
 
           {activeTeam ? (
-            <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-title text-title-lg text-on-surface">
-                  Active Team ({activeTeam.name})
-                </h2>
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-mono-md text-primary tabular-nums">
-                    Code: {activeTeam.inviteCode}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => rotateInviteCode(activeTeam.id)}
-                    className="text-label-sm font-label text-primary hover:underline"
-                  >
-                    Rotate Code
-                  </button>
+            <>
+              <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-title text-title-lg text-on-surface">
+                      Active Team ({activeTeam.name})
+                    </h2>
+                    <p className="font-mono text-xs text-on-surface-variant mt-0.5">
+                      Team ID: {activeTeam.id} · Your role: {activeTeam.myRole}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-mono-md text-primary tabular-nums">
+                      Code: {activeTeam.inviteCode}
+                    </span>
+                    {canAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => void rotateInviteCode(activeTeam.id)}
+                        className="text-label-sm font-label text-primary hover:underline"
+                      >
+                        Rotate Code
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-md text-on-surface">Team Name</span>
+                    <input
+                      type="text"
+                      disabled={!canAdmin}
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface disabled:opacity-60 focus:outline-none focus:border-primary"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-md text-on-surface">Max Capacity</span>
+                    <input
+                      type="number"
+                      disabled={!canAdmin}
+                      min={2}
+                      max={200}
+                      value={maxMembers}
+                      onChange={(e) => setMaxMembers(Number(e.target.value) || 15)}
+                      className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface tabular-nums disabled:opacity-60 focus:outline-none focus:border-primary"
+                    />
+                  </label>
+                </div>
+
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface">Team Name</span>
-                  <input
-                    type="text"
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none focus:border-primary"
+                  <span className="font-label text-label-md text-on-surface">Description</span>
+                  <textarea
+                    rows={2}
+                    disabled={!canAdmin}
+                    value={teamDesc}
+                    onChange={(e) => setTeamDesc(e.target.value)}
+                    placeholder="Describe your team's focus..."
+                    className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface disabled:opacity-60 focus:outline-none focus:border-primary"
                   />
                 </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface">Max Capacity</span>
+
+                <label className="glass-subtle rounded-xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
+                  <div>
+                    <p className="font-label text-label-md text-on-surface">Require leader approval to join</p>
+                    <p className="text-xs text-on-surface-variant">
+                      When enabled, new joiners wait in the Member Management queue until approved.
+                    </p>
+                  </div>
                   <input
-                    type="number"
-                    min={2}
-                    max={100}
-                    value={maxMembers}
-                    onChange={(e) => setMaxMembers(Number(e.target.value) || 15)}
-                    className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                    type="checkbox"
+                    disabled={!canAdmin}
+                    checked={requireApproval}
+                    onChange={(e) => setRequireApproval(e.target.checked)}
+                    className="w-5 h-5 rounded border-outline text-primary"
                   />
                 </label>
-              </div>
+              </section>
 
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-on-surface">Description</span>
-                <textarea
-                  rows={2}
-                  value={teamDesc}
-                  onChange={(e) => setTeamDesc(e.target.value)}
-                  placeholder="Describe your team's focus..."
-                  className="rounded-xl bg-white border border-outline px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none focus:border-primary"
-                />
-              </label>
-            </section>
+              {/* Web Crypto Team Vault Encryption & Key Rotation */}
+              <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Icon name="enhanced_encryption" className="text-primary text-title-lg" />
+                    <div>
+                      <h2 className="font-title text-title-lg text-on-surface">
+                        Client-Side Team Vault (AES-256-GCM)
+                      </h2>
+                      <p className="text-xs text-on-surface-variant">
+                        PBKDF2-SHA256 key wrapping · Key Version v{activeTeam.encryptionKeyVersion || 1} ·{' '}
+                        {vaultUnlocked ? 'Unlocked in memory' : activeTeam.wrappedVaultKey ? 'Locked' : 'Not configured yet'}
+                      </p>
+                    </div>
+                  </div>
+                  {vaultUnlocked && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        lockTeamVault(activeTeam.id);
+                        showNotice('Team Vault locked and cleared from memory.');
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-outline text-on-surface font-label text-xs"
+                    >
+                      Lock Vault
+                    </button>
+                  )}
+                </div>
+
+                {activeTeam.wrappedVaultKey && !vaultUnlocked && (
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="password"
+                      value={unlockPassphrase}
+                      onChange={(e) => setUnlockPassphrase(e.target.value)}
+                      placeholder="Enter team vault passphrase to unlock..."
+                      className="flex-1 rounded-xl bg-white border border-outline px-3.5 py-2 text-body-sm text-on-surface"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleUnlockVault()}
+                      className="px-4 py-2 rounded-xl bg-primary text-on-primary font-label text-label-md whitespace-nowrap"
+                    >
+                      Unlock Vault
+                    </button>
+                  </div>
+                )}
+
+                {canAdmin && (
+                  <div className="glass-subtle rounded-xl p-4 flex flex-col gap-2">
+                    <p className="font-label text-label-md text-on-surface">
+                      {activeTeam.wrappedVaultKey ? 'Rotate Vault Encryption Key' : 'Enable Team Vault Encryption'}
+                    </p>
+                    <p className="text-xs text-on-surface-variant">
+                      Generates a fresh 256-bit AES-GCM key locally in your browser and stores only the PBKDF2-wrapped envelope in shared storage.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2 mt-1">
+                      <input
+                        type="password"
+                        value={rotatePassphrase}
+                        onChange={(e) => setRotatePassphrase(e.target.value)}
+                        placeholder="New vault passphrase (min 6 chars)"
+                        className="flex-1 rounded-xl bg-white border border-outline px-3.5 py-2 text-body-sm text-on-surface"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleRotateVaultKey()}
+                        className="px-4 py-2 rounded-xl bg-secondary text-on-secondary font-label text-label-md whitespace-nowrap"
+                      >
+                        {activeTeam.wrappedVaultKey ? 'Rotate Key' : 'Enable Vault'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </>
           ) : (
             <section className="glass-subtle rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-title text-title-md text-on-surface">No active team yet</h2>
                 <p className="text-body-sm text-on-surface-variant">
-                  Create a team to configure workspace capacity and invite codes.
+                  Create a shared team vault or join one with a 6-digit code.
                 </p>
               </div>
               <button
@@ -605,12 +827,13 @@ export const SettingsScreen: React.FC = () => {
             </section>
           )}
 
+          {/* Backups & Export */}
           <section className="glass-panel rounded-2xl p-6 flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-title text-title-lg text-on-surface">Backup &amp; Data Export</h2>
+                <h2 className="font-title text-title-lg text-on-surface">Backup &amp; Recovery</h2>
                 <p className="text-body-sm text-on-surface-variant mt-0.5">
-                  Export all team tasks, to-dos, projects, and members as a JSON or CSV backup file.
+                  Download JSON/CSV backups locally or create a snapshot in shared server storage.
                 </p>
               </div>
               <button
@@ -661,20 +884,58 @@ export const SettingsScreen: React.FC = () => {
                 <Icon name="table_view" className="text-[18px]" />
                 <span>Export CSV</span>
               </button>
+              {activeTeam && canAdmin && (
+                <button
+                  type="button"
+                  disabled={loadingBackup}
+                  onClick={() => void handleCreateServerBackup()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary font-label text-label-md hover:bg-secondary/90 disabled:opacity-60 whitespace-nowrap"
+                >
+                  <Icon name="cloud_done" className="text-[18px]" />
+                  <span>{loadingBackup ? 'Saving Snapshot...' : 'Create Shared Storage Backup'}</span>
+                </button>
+              )}
             </div>
+
+            {serverBackups.length > 0 && (
+              <div className="glass-subtle rounded-xl p-3 flex flex-col gap-1">
+                <p className="text-xs font-label text-on-surface-variant">
+                  Shared Storage Snapshots ({serverBackups.length})
+                </p>
+                <ul className="text-xs font-mono text-on-surface space-y-0.5 max-h-24 overflow-y-auto">
+                  {serverBackups.slice(0, 6).map((path) => (
+                    <li key={path} className="truncate">{path}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                clearAllData();
-                navigate('welcome');
-              }}
-              className="px-4 py-2.5 rounded-xl bg-white border border-danger/40 text-danger font-label text-label-md hover:bg-danger/5 transition-colors"
-            >
-              Clear All Local Data
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              {activeTeam && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await revokeDeviceSession(activeTeam.id);
+                    navigate('welcome');
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-white border border-warning/50 text-warning font-label text-label-md hover:bg-warning/5 transition-colors"
+                >
+                  Sign Out of {activeTeam.name}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={async () => {
+                  await clearAllData();
+                  navigate('welcome');
+                }}
+                className="px-4 py-2.5 rounded-xl bg-white border border-danger/40 text-danger font-label text-label-md hover:bg-danger/5 transition-colors"
+              >
+                Clear Local Cache &amp; Sessions
+              </button>
+            </div>
 
             <button
               type="submit"

@@ -40,6 +40,12 @@ const CATEGORY_META: Record<
     actionLabel: 'Open Files',
     nodeStyle: 'bg-slate-100 text-slate-700 border-slate-200',
   },
+  security: {
+    label: 'Security',
+    route: 'settings',
+    actionLabel: 'Vault Settings',
+    nodeStyle: 'bg-amber-50 text-amber-700 border-amber-200',
+  },
 };
 
 export const ActivityTimelineScreen: React.FC = () => {

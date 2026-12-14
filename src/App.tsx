@@ -6,6 +6,7 @@ import { DashboardScreen } from './screens/DashboardScreen';
 import { JoinTeamScreen } from './screens/JoinTeamScreen';
 import { MemberManagementScreen } from './screens/MemberManagementScreen';
 import { TaskManagementScreen } from './screens/TaskManagementScreen';
+import { MeetingsScreen, TeamChatScreen } from './screens/TeamChatAndMeetingsScreen';
 import { TeamWorkspaceScreen } from './screens/TeamWorkspaceScreen';
 import { TodoListScreen } from './screens/TodoListScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
@@ -40,6 +41,10 @@ const RouteView: React.FC = () => {
       return <TaskManagementScreen />;
     case 'members':
       return <MemberManagementScreen />;
+    case 'chat':
+      return <TeamChatScreen />;
+    case 'meetings':
+      return <MeetingsScreen />;
     case 'files':
       return <SharedFilesScreen />;
     case 'expenses':

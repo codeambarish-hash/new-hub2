@@ -18,13 +18,21 @@ export const DashboardScreen: React.FC = () => {
     addTodo,
     updateTodo,
     toggleTodo,
+    announcements,
+    createAnnouncement,
+    deleteAnnouncement,
     activities,
+    forceSyncActiveTeam,
+    isSyncing,
     navigate,
     searchQuery,
   } = useWorkspace();
 
   const [quickTodoTitle, setQuickTodoTitle] = useState('');
   const [quickTodoPriority, setQuickTodoPriority] = useState<TaskPriority>('Medium');
+  const [announceOpen, setAnnounceOpen] = useState(false);
+  const [announceTitle, setAnnounceTitle] = useState('');
+  const [announceBody, setAnnounceBody] = useState('');
 
   const q = searchQuery.trim().toLowerCase();
   const filteredTeams = q
@@ -33,6 +41,24 @@ export const DashboardScreen: React.FC = () => {
   const filteredTodos = q
     ? todos.filter((t) => t.title.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q))
     : todos.slice(0, 5);
+  const teamAnnouncements = activeTeam
+    ? announcements.filter((a) => a.teamId === activeTeam.id)
+    : [];
+  const upcomingDeadlines = [
+    ...tasks
+      .filter((t) => t.status !== 'completed' && t.dueDate && t.dueDate !== 'No date')
+      .map((t) => ({ id: t.id, title: t.title, due: t.dueDate, kind: 'Task' as const })),
+    ...todos
+      .filter((td) => !td.completed && td.dueDate)
+      .map((td) => ({ id: td.id, title: td.title, due: td.dueDate, kind: 'To-Do' as const })),
+  ].slice(0, 4);
+
+  const canAnnounce = Boolean(
+    activeTeam &&
+      (activeTeam.myRole === 'Team Owner' ||
+        activeTeam.myRole === 'Team Leader' ||
+        activeTeam.myRole === 'Team Admin')
+  );
 
   const todoStats = computeTodoStats(todos);
   const completedBoardTasks = tasks.filter((t) => t.status === 'completed').length;
@@ -42,13 +68,27 @@ export const DashboardScreen: React.FC = () => {
   const handleQuickAddTodo = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickTodoTitle.trim()) return;
-    addTodo({
+    void addTodo({
       title: quickTodoTitle,
       priority: quickTodoPriority,
       teamId: activeTeam?.id ?? null,
     });
     setQuickTodoTitle('');
     setQuickTodoPriority('Medium');
+  };
+
+  const handleCreateAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTeam || !announceTitle.trim()) return;
+    await createAnnouncement({
+      teamId: activeTeam.id,
+      title: announceTitle.trim(),
+      body: announceBody.trim(),
+      pinned: true,
+    });
+    setAnnounceTitle('');
+    setAnnounceBody('');
+    setAnnounceOpen(false);
   };
 
   const greetingName = profile.displayName.trim();
@@ -63,10 +103,23 @@ export const DashboardScreen: React.FC = () => {
               {greetingName ? `Welcome back, ${greetingName}` : 'Workspace Overview'}
             </h1>
             <p className="text-body-md text-on-surface-variant">
-              Manage your teams, track projects, and check off daily to-do items.
+              {activeTeam
+                ? `${activeTeam.name} · Code ${activeTeam.inviteCode} · Synced shared workspace`
+                : 'Create a shared team vault or join one from any device with a 6-digit code.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-gutter-sm">
+            {activeTeam && (
+              <button
+                type="button"
+                onClick={() => void forceSyncActiveTeam()}
+                disabled={isSyncing}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-white/85 border border-slate-200 text-on-surface font-label text-label-md hover:border-primary/50 whitespace-nowrap"
+              >
+                <Icon name="sync" className="text-title-md text-primary" />
+                <span>{isSyncing ? 'Syncing...' : 'Sync Now'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('todo')}
@@ -81,15 +134,17 @@ export const DashboardScreen: React.FC = () => {
               className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-white/85 border border-slate-200 text-on-surface font-label text-label-md hover:border-primary/50 whitespace-nowrap"
             >
               <Icon name="person_add" className="text-title-md text-secondary" />
-              <span>Manage Members</span>
+              <span>
+                Members{activeTeam && activeTeam.pendingRequests.length > 0 ? ` (${activeTeam.pendingRequests.length})` : ''}
+              </span>
             </button>
             <button
               type="button"
-              onClick={() => navigate('tasks')}
+              onClick={() => navigate('chat')}
               className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-white/85 border border-slate-200 text-on-surface font-label text-label-md hover:border-primary/50 whitespace-nowrap"
             >
-              <Icon name="view_kanban" className="text-title-md text-tertiary" />
-              <span>Task Board</span>
+              <Icon name="chat" className="text-title-md text-tertiary" />
+              <span>Team Chat</span>
             </button>
           </div>
         </section>
@@ -328,8 +383,100 @@ export const DashboardScreen: React.FC = () => {
             </section>
           </div>
 
-          {/* Right 4 Cols: Team Members + Recent Activity */}
+          {/* Right 4 Cols: Announcements, Deadlines, Members & Activity */}
           <div className="lg:col-span-4 flex flex-col gap-gutter-lg">
+            {/* Team Announcements */}
+            {activeTeam && (
+              <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-title text-title-lg text-on-surface">Announcements</h2>
+                  {canAnnounce && (
+                    <button
+                      type="button"
+                      onClick={() => setAnnounceOpen((v) => !v)}
+                      className="text-primary font-label text-label-md hover:underline"
+                    >
+                      {announceOpen ? 'Cancel' : '+ Post'}
+                    </button>
+                  )}
+                </div>
+
+                {announceOpen && (
+                  <form onSubmit={(e) => void handleCreateAnnouncement(e)} className="flex flex-col gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={announceTitle}
+                      onChange={(e) => setAnnounceTitle(e.target.value)}
+                      placeholder="Announcement headline..."
+                      className="rounded-md bg-white border border-outline px-3 py-1.5 text-body-sm text-on-surface"
+                    />
+                    <textarea
+                      rows={2}
+                      value={announceBody}
+                      onChange={(e) => setAnnounceBody(e.target.value)}
+                      placeholder="Details for all team members..."
+                      className="rounded-md bg-white border border-outline px-3 py-1.5 text-body-sm text-on-surface"
+                    />
+                    <button
+                      type="submit"
+                      className="self-end px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-xs"
+                    >
+                      Publish Announcement
+                    </button>
+                  </form>
+                )}
+
+                {teamAnnouncements.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-variant">
+                    No announcements yet for {activeTeam.name}.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2.5">
+                    {teamAnnouncements.slice(0, 3).map((ann) => (
+                      <article key={ann.id} className="glass-subtle rounded-lg p-3 flex flex-col gap-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-title text-label-lg text-on-surface">{ann.title}</h3>
+                          {canAnnounce && (
+                            <button
+                              type="button"
+                              onClick={() => void deleteAnnouncement(activeTeam.id, ann.id)}
+                              aria-label={`Delete ${ann.title}`}
+                              className="text-on-surface-variant hover:text-danger"
+                            >
+                              <Icon name="close" className="text-[15px]" />
+                            </button>
+                          )}
+                        </div>
+                        {ann.body && <p className="text-body-sm text-on-surface-variant">{ann.body}</p>}
+                        <p className="text-[11px] text-on-surface-variant">
+                          {ann.authorName} · {ann.createdAt}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Upcoming Deadlines */}
+            {upcomingDeadlines.length > 0 && (
+              <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+                <h2 className="font-title text-title-lg text-on-surface">Upcoming Deadlines</h2>
+                <div className="flex flex-col gap-2">
+                  {upcomingDeadlines.map((item) => (
+                    <div
+                      key={item.id}
+                      className="glass-subtle rounded-md px-3 py-2 flex items-center justify-between gap-2"
+                    >
+                      <span className="text-body-sm text-on-surface truncate">{item.title}</span>
+                      <span className="font-mono text-xs text-primary shrink-0 tabular-nums">{item.due}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* Active Team Members */}
             <section className="glass-panel rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between">
@@ -364,8 +511,17 @@ export const DashboardScreen: React.FC = () => {
                           <p className="text-body-sm text-on-surface-variant truncate">{member.role}</p>
                         </div>
                       </div>
-                      <span className="text-label-sm font-label text-on-surface-variant shrink-0">
-                        {member.status}
+                      <span className="inline-flex items-center gap-1.5 text-label-sm font-label text-on-surface-variant shrink-0">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            member.status === 'Online'
+                              ? 'bg-success'
+                              : member.status === 'Busy'
+                                ? 'bg-warning'
+                                : 'bg-slate-400'
+                          }`}
+                        />
+                        <span>{member.status}</span>
                       </span>
                     </div>
                   ))}
